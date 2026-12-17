@@ -25,8 +25,8 @@ same out-of-fold predictions.
    balanced accuracy was 0.888 with class weights, against 0.870 for focal loss, 0.848 for SMOTE and
    0.834 with no re-weighting (default rule).
 2. **SMOTE was the worst on every imbalanced task.** It lowered UCI test balanced accuracy to 0.863
-   and CTU-UHB test AUC from 0.850 to 0.773. With 22-38 features and few minority examples (35
-   Pathological segments from a handful of exams; 32 acidaemic deliveries in development), synthetic
+   and CTU-UHB test AUC from 0.850 to 0.773. With 21-38 features and few minority examples (141
+   Pathological development segments, correlated within exams; 32 acidaemic development deliveries), synthetic
    points interpolated between neighbours tend to fall in regions that belong to the other class.
 3. **Focal loss** improved on no re-weighting but did not beat simple class weights on any task.
 4. **On CTU-UHB, the threshold matters more than the training strategy.** With the default 0.5
