@@ -53,7 +53,7 @@ def predict(model, X, batch=512, dev=None):
     return np.concatenate(out)
 
 
-def fit(name, X, y, groups, seed=0, max_epochs=40, patience=8, batch=128, lr=1e-3, wd=1e-2, verbose=False):
+def fit(name, X, y, groups, seed=0, max_epochs=40, patience=8, batch=128, lr=1e-3, wd=1e-2, verbose=False, init_model=None):
     """Train one model; returns (model, info). X is (n, 3, T); channels chosen by the model type."""
     dev = device()
     rng = np.random.default_rng(seed)
@@ -64,7 +64,10 @@ def fit(name, X, y, groups, seed=0, max_epochs=40, patience=8, batch=128, lr=1e-
     if len(np.unique(y[es])) < 2:  # make sure the early-stopping set has both classes
         pos = np.flatnonzero(y == 1)
         es[rng.choice(pos, max(1, len(pos) // 7), replace=False)] = True
-    model, cin = M.make(name)
+    if init_model is not None:  # transfer learning: start from pre-trained weights
+        model, cin = init_model, 2
+    else:
+        model, cin = M.make(name)
     model.to(dev)
     sel = slice(0, cin) if cin == 2 else slice(0, 3)
     Xf, yf = X[~es][:, sel], y[~es]
