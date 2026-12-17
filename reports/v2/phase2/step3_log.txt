@@ -1,0 +1,75 @@
+device: cuda 2.14.1+cu130
+== ctu
+    ctu CNN1D fold 0: es-auc 0.811
+    ctu CNN1D fold 1: es-auc 0.871
+    ctu CNN1D fold 2: es-auc 0.729
+    ctu CNN1D fold 3: es-auc 0.632
+    ctu CNN1D fold 4: es-auc 0.757
+  ctu CNN1D          CV AUC 0.664  test AUC 0.842 [0.703, 0.959]  (35s)
+    ctu CNN-LSTM fold 0: es-auc 0.838
+    ctu CNN-LSTM fold 1: es-auc 0.833
+    ctu CNN-LSTM fold 2: es-auc 0.823
+    ctu CNN-LSTM fold 3: es-auc 0.762
+    ctu CNN-LSTM fold 4: es-auc 0.783
+  ctu CNN-LSTM       CV AUC 0.728  test AUC 0.843 [0.702, 0.960]  (47s)
+    ctu Transformer fold 0: es-auc 0.790
+    ctu Transformer fold 1: es-auc 0.923
+    ctu Transformer fold 2: es-auc 0.945
+    ctu Transformer fold 3: es-auc 0.702
+    ctu Transformer fold 4: es-auc 0.762
+  ctu Transformer    CV AUC 0.761  test AUC 0.808 [0.602, 0.956]  (37s)
+    ctu MultimodalCNN fold 0: es-auc 0.843
+    ctu MultimodalCNN fold 1: es-auc 0.740
+    ctu MultimodalCNN fold 2: es-auc 0.565
+    ctu MultimodalCNN fold 3: es-auc 0.544
+    ctu MultimodalCNN fold 4: es-auc 0.696
+  ctu MultimodalCNN  CV AUC 0.669  test AUC 0.850 [0.681, 0.975]  (40s)
+== jnu
+    jnu CNN1D fold 0: es-auc 0.880
+    jnu CNN1D fold 1: es-auc 0.898
+    jnu CNN1D fold 2: es-auc 0.888
+    jnu CNN1D fold 3: es-auc 0.894
+    jnu CNN1D fold 4: es-auc 0.886
+  jnu CNN1D          CV AUC 0.890  test AUC 0.898 [0.888, 0.907]  (502s)
+    jnu CNN-LSTM fold 0: es-auc 0.879
+    jnu CNN-LSTM fold 1: es-auc 0.897
+    jnu CNN-LSTM fold 2: es-auc 0.882
+    jnu CNN-LSTM fold 3: es-auc 0.899
+    jnu CNN-LSTM fold 4: es-auc 0.889
+  jnu CNN-LSTM       CV AUC 0.888  test AUC 0.895 [0.884, 0.904]  (677s)
+    jnu Transformer fold 0: es-auc 0.874
+    jnu Transformer fold 1: es-auc 0.883
+    jnu Transformer fold 2: es-auc 0.875
+    jnu Transformer fold 3: es-auc 0.885
+    jnu Transformer fold 4: es-auc 0.877
+  jnu Transformer    CV AUC 0.879  test AUC 0.879 [0.868, 0.890]  (753s)
+    jnu MultimodalCNN fold 0: es-auc 0.881
+    jnu MultimodalCNN fold 1: es-auc 0.897
+    jnu MultimodalCNN fold 2: es-auc 0.894
+    jnu MultimodalCNN fold 3: es-auc 0.894
+    jnu MultimodalCNN fold 4: es-auc 0.894
+  jnu MultimodalCNN  CV AUC 0.888  test AUC 0.897 [0.887, 0.906]  (730s)
+# Phase 2 step 3: deep models on raw traces
+
+CV = grouped 5-fold out-of-fold ROC-AUC on the development set. Test = same held-out test set as step 1 (mean of the 5 fold models), 95 % grouped-bootstrap CI. Threshold = Youden point of the development out-of-fold predictions. Best classical model from step 1 shown for comparison.
+
+## CTU (test n = 111)
+
+| Model | Params | CV ROC-AUC | Test ROC-AUC (CI) | Test PR-AUC | Accuracy | Precision | Recall | Specificity | F1 | Sens. at 15 % FPR |
+|---|---|---|---|---|---|---|---|---|---|---|
+| CNN1D | 109,185 | 0.664 | 0.842 (0.70-0.96) | 0.407 | 0.838 | 0.250 | 0.625 | 0.854 | 0.357 | 0.625 |
+| CNN-LSTM | 110,753 | 0.728 | 0.843 (0.70-0.96) | 0.444 | 0.748 | 0.188 | 0.750 | 0.748 | 0.300 | 0.750 |
+| Transformer | 141,825 | 0.761 | 0.808 (0.60-0.96) | 0.320 | 0.703 | 0.179 | 0.875 | 0.689 | 0.298 | 0.625 |
+| MultimodalCNN | 105,033 | 0.669 | 0.850 (0.68-0.98) | 0.429 | 0.577 | 0.118 | 0.750 | 0.563 | 0.203 | 0.750 |
+| *XGBoost (step 1, features)* | - | 0.738 | 0.850 (0.71-0.95) | 0.275 | - | - | - | - | - | 0.875 |
+
+## JNU (test n = 4154)
+
+| Model | Params | CV ROC-AUC | Test ROC-AUC (CI) | Test PR-AUC | Accuracy | Precision | Recall | Specificity | F1 | Sens. at 15 % FPR |
+|---|---|---|---|---|---|---|---|---|---|---|
+| CNN1D | 109,185 | 0.890 | 0.898 (0.89-0.91) | 0.920 | 0.813 | 0.855 | 0.786 | 0.844 | 0.819 | 0.778 |
+| CNN-LSTM | 110,753 | 0.888 | 0.895 (0.88-0.90) | 0.918 | 0.808 | 0.858 | 0.770 | 0.852 | 0.812 | 0.773 |
+| Transformer | 141,825 | 0.879 | 0.879 (0.87-0.89) | 0.904 | 0.795 | 0.831 | 0.776 | 0.817 | 0.803 | 0.748 |
+| MultimodalCNN | 105,033 | 0.888 | 0.897 (0.89-0.91) | 0.918 | 0.803 | 0.859 | 0.759 | 0.855 | 0.806 | 0.763 |
+| *LogReg (step 1, features)* | - | 0.866 | 0.869 (0.86-0.88) | 0.897 | - | - | - | - | - | 0.727 |
+
