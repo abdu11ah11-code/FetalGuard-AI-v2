@@ -22,6 +22,8 @@ signals, so it is not used here.
 | Transformer | 0.879 | 0.879 (0.87-0.89) | 0.795 | 0.831 | 0.776 | 0.803 |
 | Logistic regression (step 1) | 0.866 | 0.869 (0.86-0.88) | 0.784 | 0.848 | 0.729 | 0.784 |
 
+Threshold metrics: deep models at the development Youden threshold, logistic regression at 0.5 (its development Youden threshold gives a similar balanced accuracy, 0.783; step 2).
+
 The CNN1D improves test AUC over the best feature models by 0.029 against logistic regression
 (paired grouped bootstrap 95 % CI 0.022-0.036) and 0.032 against LightGBM (0.025-0.039). Both
 p < 0.001, and the gain also shows in cross-validation (0.890 vs 0.866). It raises accuracy from
