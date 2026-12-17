@@ -18,3 +18,4 @@ data/processed/v2/jnu_table.csv
 
 # v2 trained models (rebuilt by scripts/v2/phase2_*.py)
 models/v2/
+data/processed/v2/signals_*.npz
