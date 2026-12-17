@@ -23,3 +23,4 @@ xlrd>=2.0              # reads the original UCI CTG.xls (exam file names)
 wfdb>=4.1              # optional: cross-check of the built-in CTU-UHB reader
 lightgbm>=4.0
 optuna>=3.6
+torch>=2.4              # deep models (Phase 2 step 3); GPU build: pip install torch --index-url https://download.pytorch.org/whl/cu130
