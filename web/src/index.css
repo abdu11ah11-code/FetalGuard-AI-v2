@@ -1,0 +1,85 @@
+@import "tailwindcss";
+@import "@fontsource/atkinson-hyperlegible/400.css";
+@import "@fontsource/atkinson-hyperlegible/700.css";
+@import "@fontsource/atkinson-hyperlegible/400-italic.css";
+@import "@fontsource/newsreader/latin-500.css";
+@import "@fontsource/newsreader/latin-600.css";
+@import "@fontsource/newsreader/latin-500-italic.css";
+
+/*
+  FetalGuard AI design system (shared with frontend/): ivory page, deep ink, ultramarine accent,
+  Newsreader for display and Atkinson Hyperlegible for reading. Class colours are reserved for
+  Normal / Suspect / Pathological and always come with a word.
+*/
+@theme {
+  --font-sans: "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Newsreader", Georgia, serif;
+
+  --color-paper: #f7f8f5;
+  --color-card: #ffffff;
+  --color-ink: #102338;
+  --color-ink-2: #2a3f55;
+  --color-muted: #496073;
+  --color-faint: #607183;
+  --color-rule: #d9e1e5;
+  --color-hair: #ecf0f4;
+  --color-page: #f7f8f5;
+
+  --color-pen: #234bcc;
+  --color-pen-dark: #183899;
+  --color-pen-soft: #eff4ff;
+  --color-night: #101c40;
+
+  --color-teal-50: #eff4ff;
+  --color-teal-100: #dce7ff;
+  --color-teal-200: #bfd1ff;
+  --color-teal-400: #7294f5;
+  --color-teal-600: #234bcc;
+  --color-teal-700: #183899;
+  --color-teal-800: #142e79;
+
+  --color-normal: #10662c;
+  --color-normal-bg: #e7f7ea;
+  --color-suspect: #845400;
+  --color-suspect-bg: #fff4d9;
+  --color-path: #b3261e;
+  --color-path-bg: #fde9e8;
+  --color-info: #183899;
+  --color-info-bg: #eff4ff;
+}
+
+@layer base {
+  html { background: var(--color-paper); color: var(--color-ink); -webkit-font-smoothing: antialiased; }
+  body { font-size: 16px; line-height: 1.55; }
+  h1, h2, h3 { text-wrap: balance; }
+  :focus-visible { outline: 3px solid var(--color-pen); outline-offset: 3px; border-radius: 6px; }
+  ::selection { background: var(--color-teal-100); }
+}
+
+@layer components {
+  .tnum { font-variant-numeric: tabular-nums; }
+  .card { background: var(--color-card); border: 1px solid var(--color-rule); border-radius: 12px; }
+  .eyebrow { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: var(--color-muted); }
+  .display { font-family: var(--font-display); letter-spacing: -0.025em; }
+  .btn { display: inline-flex; align-items: center; gap: .5rem; border-radius: 10px; min-height: 44px; padding: .6rem 1.1rem; font-weight: 700; font-size: 15px; transition: background .15s, color .15s, border-color .15s; }
+  .btn-primary { background: var(--color-pen); color: white; }
+  .btn-primary:hover { background: var(--color-pen-dark); }
+  .btn-ghost { border: 1px solid var(--color-rule); background: white; color: var(--color-ink); }
+  .btn-ghost:hover { border-color: var(--color-pen); }
+  .chip { display: inline-flex; align-items: center; gap: .35rem; border-radius: 999px; padding: .15rem .6rem; font-size: 13px; font-weight: 700; }
+  .ctg-paper {
+    background-color: #fff;
+    background-image:
+      linear-gradient(to right, rgba(35, 75, 204, 0.16) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(35, 75, 204, 0.16) 1px, transparent 1px),
+      linear-gradient(to right, rgba(35, 75, 204, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(35, 75, 204, 0.06) 1px, transparent 1px);
+    background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
+  }
+  input[type=range] { accent-color: var(--color-pen); }
+}
+
+@keyframes draw { from { stroke-dashoffset: var(--len); } to { stroke-dashoffset: 0; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.fade-up { animation: fadeUp .5s ease both; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
