@@ -127,3 +127,18 @@ def test_ctu_reader_matches_wfdb_package():
     fhr, uc = ctu_uhb.read_record("1001")
     assert np.allclose(rec.p_signal[:, 0], fhr, equal_nan=True)
     assert np.allclose(rec.p_signal[:, 1], uc, equal_nan=True)
+
+
+# --------------------------------------------------------------------------- FHRMA reader
+def test_fhrma_reader_roundtrip(tmp_path):
+    from fetalguard.data import fhrma
+    n = 10
+    rec = np.zeros((n, 6), np.uint8)
+    u16 = rec.view("<u2").reshape(n, 3)
+    u16[:, 0] = np.arange(n) * 4 + 560        # FHR1 = 140 + i bpm
+    u16[:, 1] = 0
+    rec[:, 4] = 40                             # TOCO = 20
+    p = tmp_path / "x.fhr"
+    p.write_bytes(b"\x00\x00\x00\x00" + rec.tobytes())
+    f1, f2, toco = fhrma.read_fhr(p)
+    assert f1[0] == 140 and f1[-1] == 149 and (f2 == 0).all() and (toco == 20).all()

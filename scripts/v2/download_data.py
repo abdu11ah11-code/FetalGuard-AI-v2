@@ -3,6 +3,7 @@
     python scripts/v2/download_data.py uci    # UCI archive 193 (CTG.xls with exam file names), 0.3 MB
     python scripts/v2/download_data.py ctu    # CTU-UHB from PhysioNet, 40 MB
     python scripts/v2/download_data.py jnu    # JNU-CTG from Zenodo, 157 MB (resumable, MD5-checked)
+    python scripts/v2/download_data.py fhrma  # FHRMA expert-annotated training records + reference analyses, ~35 MB (GPL-3.0)
     python scripts/v2/download_data.py all
 """
 from __future__ import annotations
@@ -64,11 +65,25 @@ def get_jnu():
     jnu_ctg.download()
 
 
+def get_fhrma():
+    import json as _json
+    from fetalguard.data import fhrma
+    d = fhrma.FHRMA_DIR
+    api = "https://api.github.com/repos/utsb-fmm/FHRMA/contents/FHRMAdataset/traindata"
+    with urllib.request.urlopen(urllib.request.Request(api, headers={"User-Agent": "fetalguard-ai-downloader"}), timeout=60) as r:
+        names = [x["name"] for x in _json.load(r)]
+    files = [f"traindata/{n}" for n in names] + [f"analyses/{n}" for n in
+             ("expertAnalyses.mat", "A_std.mat", "W_std.mat", "MD_std.mat", "WMFB_orig.mat")]
+    for f in files:
+        _fetch(f"{fhrma.RAW_URL}/{f}", d / f)
+    print(f"FHRMA: {d}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("which", choices=["uci", "ctu", "jnu", "all"])
+    ap.add_argument("which", choices=["uci", "ctu", "jnu", "fhrma", "all"])
     a = ap.parse_args()
-    for name, fn in (("uci", get_uci), ("ctu", get_ctu), ("jnu", get_jnu)):
+    for name, fn in (("uci", get_uci), ("ctu", get_ctu), ("jnu", get_jnu), ("fhrma", get_fhrma)):
         if a.which in (name, "all"):
             fn()
 
