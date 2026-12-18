@@ -1,0 +1,15 @@
+.fg-paper { width:100%; min-width:0; margin:0; container-type:inline-size; font-family:"Atkinson Hyperlegible",sans-serif }
+.paper-stage { position:relative; aspect-ratio:5/3 }
+.paper-stage svg,.paper-stage canvas { position:absolute; width:100%; transition:opacity .22s ease; pointer-events:none }
+.paper-stage svg { top:18.75%; height:62.5%; box-shadow:0 10px 20px #10233818,0 0 0 1px #d9e1e5 }
+.paper-stage canvas { inset:0; height:100%; opacity:0; filter:drop-shadow(0 12px 9px #10233826) }
+.paper-live svg { opacity:0 }
+.paper-live canvas { opacity:1 }
+.paper-options { display:grid; gap:6px; grid-template-columns:repeat(4,1fr) }
+.paper-options button { border:1px solid #bac9d4; border-radius:10px; min-height:44px; font-size:1rem; cursor:pointer }
+.paper-options button:hover,.paper-options button[aria-pressed=true] { border-color:#234bcc }
+.paper-options button:focus-visible { outline:3px solid #234bcc; outline-offset:2px }
+.fg-paper p { margin:14px 0 8px; line-height:1.45; min-height:2.9em }
+.fg-paper figcaption { color:#496073; font-size:.9375rem }
+@container (max-width: 520px) { .paper-options { grid-template-columns:repeat(2,1fr) } .fg-paper p { min-height:4.35em } }
+@media(prefers-reduced-motion:reduce) { .paper-stage svg,.paper-stage canvas { transition:none } }

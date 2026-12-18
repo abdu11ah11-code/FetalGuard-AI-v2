@@ -1,33 +1,104 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis } from 'recharts'
+import { CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis } from 'recharts'
 import { api } from '../api'
-import { useMeta } from '../App'
+import { useMeta } from '../meta'
 import { ShapBars } from '../components/ShapBars'
-import { ChartTooltip, ErrorNote, Legend, Loading, PageHeader, Panel, Segmented, StatusBadge } from '../components/ui'
-import { CLASS_FILL, CLASSES, fmtValue, pct, useApi } from '../lib'
+import { ErrorNote, Loading, PageHeader, Panel, StatusBadge } from '../components/ui'
+import { CLASSES, pct, useApi } from '../lib'
 import type { ClassName } from '../types'
 
 const AXIS = { tickLine: false, axisLine: { stroke: '#c2d3d1' } } as const
 
-/** Sequential teal ramp for "feature value" in the beeswarm: low = light, high = dark. */
+/** Sequential blue ramp for "feature value" in the beeswarm: low = light, high = dark. */
 function ramp(t: number) {
-  const a = [204, 234, 230], b = [10, 77, 72]
+  const a = [218, 231, 255], b = [23, 54, 152]
   const c = a.map((v, i) => Math.round(v + (b[i] - v) * t))
   return `rgb(${c.join(',')})`
 }
 
-export default function Explain() {
-  const meta = useMeta()
-  const names = Object.fromEntries(meta.features.map((f) => [f.key, f.name]))
-  const g = useApi(api.globalShap)
-  const [params, setParams] = useSearchParams()
-  const recent = useApi(() => api.assessments({ limit: 50 }))
-  const selected = params.get('id') ?? (recent.data?.items[0]?.id ? String(recent.data.items[0].id) : null)
-  const one = useApi(() => (selected ? api.assessment(selected) : Promise.resolve(null)), [selected])
-  const [cls, setCls] = useState<ClassName | null>(null)
 
-  const top = useMemo(() => g.data?.features.slice(0, 12) ?? [], [g.data])
+const field = 'block mt-1 w-full min-w-0 rounded-[10px] border border-rule bg-paper px-3 py-2 text-base text-ink'
+
+export default function Explain() {
+  const [params, setParams] = useSearchParams()
+  const [query, setQuery] = useState('')
+  const recent = useApi(() => api.assessments({ limit: 50, q: query.trim() }), [query])
+  const id = params.get('id') || String(recent.data?.items[0]?.id ?? '')
+  const items = recent.data?.items ?? []
+  return (
+    <>
+      <PageHeader title="Explainability" intro="SHAP estimates how each measurement changes a model score. Correlated measurements can share credit, so a small contribution can hide useful information. These estimates cannot establish cause and effect." />
+      <Panel title="One assessment" subtitle="Choose a record and the class score you want to explain.">
+        <div className="mb-5 grid gap-3 text-sm font-bold sm:grid-cols-2">
+          <label>Search by record ID
+            <input type="search" className={field} value={query} onChange={e => {
+              if (id && !params.has('id')) setParams({ id }, { replace: true })
+              setQuery(e.target.value)
+            }} />
+          </label>
+          <label>Saved assessment
+            <select className={field} value={id} disabled={recent.loading || !!recent.error}
+              onChange={e => setParams({ id: e.target.value })}>
+              {!id && <option value="">Select a record</option>}
+              {id && !items.some(i => String(i.id) === id) && <option value={id}>Current assessment #{id}</option>}
+              {items.map(i => <option key={i.id} value={String(i.id)}>{i.record_id} · #{i.id} · {i.predicted_class}</option>)}
+            </select>
+          </label>
+        </div>
+        {recent.error ? <ErrorNote message={recent.error} onRetry={recent.reload} /> :
+          <p role="status" className="mb-4 text-sm text-muted">{recent.loading ? 'Searching…' : !items.length ?
+            query ? 'No matching records.' : <>No saved assessments. <Link className="underline" to="/assess">New assessment</Link></> :
+            recent.data && recent.data.total > items.length ? 'Showing the latest 50 matches. Refine your search for older records.' : null}</p>}
+        {id && <Local key={id} id={id} />}
+      </Panel>
+      <Global />
+    </>
+  )
+}
+
+function Local({ id }: { id: string }) {
+  const one = useApi(() => api.assessment(id), [id])
+  const [target, setTarget] = useState<ClassName>()
+  if (one.error) return <ErrorNote message={one.error} onRetry={one.reload} />
+  const a = one.data
+  if (!a) return <Loading />
+  const exp = a.explanation
+  const cls = target ?? a.predicted_class
+  const rows = exp?.contributions.map(c => ({ ...c, impact: c.shap[cls] })) ?? []
+  const sum = rows.reduce((total, c) => total + c.impact, 0)
+  const base = exp?.base_value[cls]
+  return (
+    <div className="grid gap-6 border-t border-rule pt-5 lg:grid-cols-[17rem_minmax(0,1fr)]">
+      <div className="min-w-0 space-y-4">
+        <Link className="break-words font-bold text-teal-700 underline" to={'/results/' + a.id}>{a.record_id} · View result</Link>
+        <div>Predicted <StatusBadge cls={a.predicted_class} /></div>
+        {a.reference_label && <div>Expert reference <b>{a.reference_label}</b></div>}
+        {exp && base != null && rows.length > 0 && <>
+          <label className="block font-bold">Target class
+            <select className={field} value={cls} onChange={e => setTarget(e.target.value as ClassName)}>
+              {CLASSES.map(c => <option key={c}>{c}</option>)}
+            </select>
+          </label>
+          <div className="space-y-2 rounded-[10px] bg-page p-4 text-sm tabular-nums">
+            <b>SHAP units · {exp.space}</b>
+            <p>Base score {base.toFixed(3)}</p>
+            <p>All contributions {sum.toFixed(3)}</p>
+            <p className="border-t border-rule pt-2 font-bold">{cls} score {(base + sum).toFixed(3)}</p>
+          </div>
+          <p className="text-sm">Model probability for {cls} · {pct(a.probabilities[cls], 1)}</p>
+        </>}
+      </div>
+      <ShapBars key={cls} contributions={rows} cls={cls} />
+    </div>
+  )
+}
+
+function Global() {
+  const g = useApi(api.globalShap)
+  const { features } = useMeta()
+  const names = Object.fromEntries(features.map(f => [f.key, f.name]))
+  const [metric, setMetric] = useState<ClassName | 'overall'>('overall')
   const swarm = useMemo(() => {
     if (!g.data) return []
     const feats = [...new Set(g.data.pathological_points.map((p) => p.feature))]
@@ -37,41 +108,30 @@ export default function Explain() {
   }, [g.data])
   const swarmFeats = useMemo(() => [...new Set(g.data?.pathological_points.map((p) => p.feature) ?? [])], [g.data])
 
+
+  const extent = Math.max(0.001, ...swarm.map(p => Math.abs(p.shap)))
   if (g.error) return <ErrorNote message={g.error} onRetry={g.reload} />
   if (!g.data) return <Loading />
-
-  const a = one.data
-  const showCls: ClassName = cls ?? a?.predicted_class ?? 'Pathological'
-  const contribs = a?.explanation
-    ? [...a.explanation.contributions].map((c) => ({ ...c, impact: c.shap[showCls] })).sort((x, y) => Math.abs(y.impact) - Math.abs(x.impact))
-    : []
-  const sum = contribs.reduce((s, c) => s + c.impact, 0)
-  const base = a?.explanation?.base_value[showCls] ?? 0
-
+  const data = g.data
+  const ranked = [...data.features].sort((a,b) => b[metric] - a[metric])
+  const max = ranked[0]?.[metric] || 1
   return (
-    <>
-      <PageHeader title="Explainable AI"
-        intro={<>SHAP (SHapley Additive exPlanations) splits each prediction into a contribution per measurement. For {g.data.model} the contributions are in {g.data.space}: they add to the model's raw score for a class before it becomes a probability. They describe what the model learned to associate with each class, not what causes fetal distress.</>} />
-
-      <div className="grid gap-5 xl:grid-cols-2">
-        <Panel title="Which measurements the model relies on" subtitle={`Mean absolute SHAP value over ${g.data.n} held-out records, split by the class it affects. Top 12 of 21.`}>
-          <Legend items={CLASSES.map((c) => ({ label: c, color: CLASS_FILL[c] }))} />
-          <div className="mt-2 h-[22rem]">
-            <ResponsiveContainer>
-              <BarChart data={top} layout="vertical" margin={{ left: 4, right: 16 }}>
-                <CartesianGrid horizontal={false} stroke="#e8f0ef" />
-                <XAxis type="number" {...AXIS} tickFormatter={(v: number) => v.toFixed(1)} />
-                <YAxis type="category" dataKey="feature" width={64} tickLine={false} axisLine={false} interval={0} tick={{ fontSize: 12 }} />
-                <Tooltip content={<ChartTooltip title={(l) => `${l}: ${names[String(l)] ?? ''}`} fmt={(v) => v.toFixed(3)} />} cursor={{ fill: '#e6f4f2' }} />
-                {CLASSES.map((c, i) => (
-                  <Bar key={c} dataKey={c} stackId="s" fill={CLASS_FILL[c]} stroke="#fff" strokeWidth={1} radius={i === 2 ? [0, 4, 4, 0] : 0} isAnimationActive={false} />
-                ))}
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </Panel>
-
-        <Panel title="How values push toward Pathological" subtitle="Each dot is one held-out record. Right of zero: pushes toward Pathological. Shade: the record's value for that feature, light (low) to dark (high).">
+    <div className="mt-5 grid items-start gap-5 xl:grid-cols-2">
+      <Panel title="Across held-out records" subtitle={data.model + ' · ' + data.n + ' records · Mean absolute SHAP in ' + data.space + '. Larger values mean stronger effects in either direction.'}>
+        <label className="block text-sm font-bold">Global importance
+          <select className={field} value={metric} onChange={e => setMetric(e.target.value as typeof metric)}>
+            <option value="overall">All classes</option>
+            {CLASSES.map(c => <option key={c}>{c}</option>)}
+          </select>
+        </label>
+        <ol className="mt-4 space-y-3 text-sm tabular-nums">
+          {ranked.map(r => <li key={r.feature}>
+            <div className="flex justify-between gap-2"><span>{names[r.feature]} ({r.feature})</span><b>{Number(r[metric].toPrecision(3))}</b></div>
+            <div aria-hidden className="mt-1 h-2 rounded bg-teal-600" style={{ width: (100 * r[metric] / max) + '%' }} />
+          </li>)}
+        </ol>
+      </Panel>
+      {swarm.length > 0 && <Panel title="Pathological score across records" subtitle={'Each dot represents a record. Left of zero lowers the score and right raises it. SHAP units · ' + data.space}>
           <div className="flex items-center gap-2 text-xs text-muted">
             <span>Low value</span>
             <span className="h-2.5 w-28 rounded" style={{ background: `linear-gradient(90deg, ${ramp(0)}, ${ramp(1)})` }} aria-hidden />
@@ -81,7 +141,7 @@ export default function Explain() {
             <ResponsiveContainer>
               <ScatterChart margin={{ left: 4, right: 16, top: 8 }}>
                 <CartesianGrid horizontal={false} stroke="#e8f0ef" />
-                <XAxis type="number" dataKey="shap" {...AXIS} tickFormatter={(v: number) => v.toFixed(1)} />
+                <XAxis type="number" dataKey="shap" domain={[-extent, extent]} {...AXIS} tickFormatter={(v: number) => v.toFixed(1)} />
                 <YAxis type="number" dataKey="y" domain={[0.4, swarmFeats.length + 0.6]} ticks={swarmFeats.map((_, i) => swarmFeats.length - i)}
                   tickFormatter={(v: number) => swarmFeats[swarmFeats.length - Math.round(v)] ?? ''} width={64} tickLine={false} axisLine={false} interval={0} />
                 <ZAxis range={[22, 22]} />
@@ -89,7 +149,7 @@ export default function Explain() {
                 <Tooltip content={({ active, payload }) => {
                   if (!active || !payload?.length) return null
                   const p = payload[0].payload as { feature: string; shap: number; norm_value: number }
-                  return <div className="rounded-lg border border-rule bg-paper px-3 py-2 text-sm"><b>{p.feature}</b><br />SHAP {p.shap.toFixed(2)}, value in the top {pct(1 - p.norm_value)} of the range</div>
+                  return <div className="rounded-lg border border-rule bg-paper px-3 py-2 text-sm"><b>{p.feature}</b><br />SHAP {p.shap.toFixed(2)}, normalized value {pct(p.norm_value)}</div>
                 }} />
                 <Scatter data={swarm} isAnimationActive={false}>
                   {swarm.map((p, i) => <Cell key={i} fill={ramp(p.norm_value)} stroke="#fff" strokeWidth={0.5} />)}
@@ -97,50 +157,11 @@ export default function Explain() {
               </ScatterChart>
             </ResponsiveContainer>
           </div>
-          <p className="text-xs text-muted">High abnormal short-term and long-term variability (ASTV, ALTV) and prolonged decelerations (DP) push toward Pathological, as do unusually low histogram mean and median. Accelerations (AC) barely move this class; they matter mostly for Normal.</p>
-        </Panel>
-      </div>
 
-      <Panel className="mt-5" title="Explain one assessment"
-        subtitle="Contributions for every measurement, for any of the three classes."
-        action={recent.data && recent.data.items.length > 0 && (
-          <label className="flex items-center gap-2 text-sm">
-            <span className="text-muted">Assessment</span>
-            <select value={selected ?? ''} onChange={(e) => { setCls(null); setParams({ id: e.target.value }) }}
-              className="rounded-lg border border-rule bg-paper px-3 py-1.5">
-              {selected && !recent.data.items.some((i) => String(i.id) === selected) && <option value={selected}>#{selected}</option>}
-              {recent.data.items.map((i) => <option key={i.id} value={String(i.id)}>{i.record_id} ({i.predicted_class})</option>)}
-            </select>
-          </label>
-        )}>
-        {!selected ? (
-          <p className="text-sm text-muted">Run an assessment first, then come back to see its explanation. <Link to="/assess" className="font-bold text-teal-700 underline">New assessment</Link></p>
-        ) : one.error ? <ErrorNote message={one.error} /> : !a ? <Loading /> : (
-          <div className="grid gap-6 lg:grid-cols-[18rem_1fr]">
-            <div className="space-y-4">
-              <div>
-                <div className="text-sm text-muted">Record <Link to={`/results/${a.id}`} className="font-bold text-teal-700 hover:underline">{a.record_id}</Link> was predicted</div>
-                <div className="mt-1"><StatusBadge cls={a.predicted_class} /></div>
-                {a.reference_label && <div className="mt-2 text-sm text-muted">Expert label: <b className="text-ink">{a.reference_label}</b></div>}
-              </div>
-              <div>
-                <div className="mb-1 text-sm text-muted">Explain the score for</div>
-                <Segmented label="Class to explain" value={showCls} onChange={setCls} options={CLASSES.map((c) => ({ value: c, label: c }))} />
-              </div>
-              <dl className="rounded-lg bg-teal-50 p-4 text-sm">
-                <div className="flex justify-between"><dt className="text-muted">Average score (base)</dt><dd>{base.toFixed(2)}</dd></div>
-                <div className="flex justify-between"><dt className="text-muted">+ sum of contributions</dt><dd>{sum >= 0 ? '+' : ''}{sum.toFixed(2)}</dd></div>
-                <div className="mt-1 flex justify-between border-t border-teal-200 pt-1 font-bold"><dt>= this record's score</dt><dd>{(base + sum).toFixed(2)}</dd></div>
-                <div className="mt-2 text-xs text-muted">Probability of {showCls}: <b className="text-ink">{pct(a.probabilities[showCls], 1)}</b></div>
-              </dl>
-            </div>
-            <div>
-              <ShapBars contributions={contribs} cls={showCls} top={21} names={names} />
-              <p className="mt-3 text-xs text-muted">Values: {contribs.slice(0, 3).map((c) => `${c.feature} ${fmtValue(c.value)}`).join(', ')}. Hover a row for the full feature name.</p>
-            </div>
-          </div>
-        )}
-      </Panel>
-    </>
+        <ul className="space-y-1 text-sm text-muted">
+          {swarmFeats.map(f => <li key={f}><b>{f}</b> · {names[f]}</li>)}
+        </ul>
+      </Panel>}
+    </div>
   )
 }

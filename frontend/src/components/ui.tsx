@@ -34,7 +34,7 @@ export function ProbabilityBars({ p, highlight }: { p: Probabilities; highlight?
   return (
     <div className="space-y-2.5" role="list" aria-label="Estimated class probabilities">
       {CLASSES.map((c) => (
-        <div key={c} role="listitem" className="grid grid-cols-[7.5rem_1fr_3.5rem] items-center gap-3">
+        <div key={c} role="listitem" className="grid grid-cols-[6rem_minmax(0,1fr)_3.5rem] items-center gap-3">
           <span className={`text-sm ${highlight === c ? 'font-bold' : 'text-muted'}`}>{c}</span>
           <div className="h-3 rounded-r bg-hair" aria-hidden>
             <div className="h-3 rounded-r" style={{ width: `${Math.max(p[c] * 100, 0.6)}%`, background: CLASS_FILL[c] }} />
@@ -51,16 +51,16 @@ export function Panel({ title, action, children, className = '', subtitle }: {
 }) {
   return (
     <section className={`min-w-0 rounded-xl border border-rule bg-paper ${className}`}>
-      {(title || action) && (
-        <header className="flex flex-wrap items-start justify-between gap-3 px-5 pt-4">
+      {(title || subtitle || action) && (
+        <header className="flex flex-wrap items-start justify-between gap-3 px-4 pt-4 sm:px-5">
           <div>
-            {title && <h2 className="text-base font-bold">{title}</h2>}
-            {subtitle && <p className="mt-0.5 max-w-[70ch] text-sm text-muted">{subtitle}</p>}
+            {title && <h2 className="text-xl font-bold">{title}</h2>}
+            {subtitle && <p className="mt-0.5 max-w-[65ch] text-sm text-muted">{subtitle}</p>}
           </div>
           {action}
         </header>
       )}
-      <div className="p-5">{children}</div>
+      <div className="p-4 sm:p-5">{children}</div>
     </section>
   )
 }
@@ -69,8 +69,8 @@ export function PageHeader({ title, intro, children }: { title: string; intro?: 
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-[1.75rem] font-bold leading-tight tracking-[-0.01em]">{title}</h1>
-        {intro && <p className="mt-1 max-w-[68ch] text-muted">{intro}</p>}
+        <h1 className="font-bold">{title}</h1>
+        {intro && <p className="mt-1 max-w-[65ch] text-muted">{intro}</p>}
       </div>
       {children}
     </div>
@@ -80,7 +80,7 @@ export function PageHeader({ title, intro, children }: { title: string; intro?: 
 export function Loading({ label = 'Loading' }: { label?: string }) {
   return (
     <div className="flex items-center gap-2 py-10 text-muted" role="status">
-      <Loader2 className="animate-spin" size={18} aria-hidden /> {label}…
+      <Loader2 className="animate-spin text-teal-600" size={18} aria-hidden /> {label}…
     </div>
   )
 }
@@ -89,7 +89,7 @@ export function ErrorNote({ message, onRetry }: { message: string; onRetry?: () 
   return (
     <div role="alert" className="rounded-lg border border-path/40 bg-path-bg px-4 py-3 text-sm text-path-ink">
       <b>Couldn't load this.</b> {message}
-      {onRetry && <button onClick={onRetry} className="ml-3 font-bold underline">Try again</button>}
+      {onRetry && <button type="button" onClick={onRetry} className="ml-3 min-h-11 font-bold underline">Try again</button>}
     </div>
   )
 }
@@ -97,11 +97,11 @@ export function ErrorNote({ message, onRetry }: { message: string; onRetry?: () 
 export function Button({ children, variant = 'primary', className = '', ...rest }:
   React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' | 'ghost' }) {
   const v =
-    variant === 'primary' ? 'bg-teal-600 text-white hover:bg-teal-700 disabled:bg-teal-200' :
+    variant === 'primary' ? 'bg-teal-600 text-white enabled:hover:bg-teal-700' :
     variant === 'secondary' ? 'border border-teal-600 text-teal-700 bg-paper hover:bg-teal-50' :
     'text-teal-700 hover:bg-teal-50'
   return (
-    <button {...rest} className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-bold transition-colors disabled:cursor-not-allowed ${v} ${className}`}>
+    <button {...rest} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-bold transition-colors disabled:cursor-not-allowed ${v} ${className}`}>
       {children}
     </button>
   )
@@ -122,10 +122,10 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
   options: { value: T; label: ReactNode }[]; value: T; onChange: (v: T) => void; label: string
 }) {
   return (
-    <div role="tablist" aria-label={label} className="inline-flex rounded-lg border border-rule bg-paper p-1">
+    <div role="group" aria-label={label} className="inline-flex max-w-full flex-wrap rounded-lg border border-rule bg-paper p-1">
       {options.map((o) => (
-        <button key={o.value} role="tab" aria-selected={value === o.value} onClick={() => onChange(o.value)}
-          className={`rounded-md px-3 py-1.5 text-sm font-bold transition-colors ${value === o.value ? 'bg-teal-600 text-white' : 'text-muted hover:text-ink'}`}>
+        <button key={o.value} type="button" aria-pressed={value === o.value} onClick={() => onChange(o.value)}
+          className={`min-h-11 rounded-md px-3 py-1.5 text-sm font-bold transition-colors ${value === o.value ? 'bg-teal-600 text-white' : 'text-muted hover:text-ink'}`}>
           {o.label}
         </button>
       ))}
@@ -152,7 +152,7 @@ export function ChartTooltip({ active, payload, label, fmt, title }: {
 }) {
   if (!active || !payload?.length) return null
   return (
-    <div className="rounded-lg border border-rule bg-paper px-3 py-2 text-sm shadow-[0_4px_16px_rgba(14,42,42,0.12)]">
+    <div className="rounded-lg border border-rule bg-paper px-3 py-2 text-sm">
       <div className="mb-1 font-bold">{title ? title(label, payload[0]?.payload) : label}</div>
       {payload.map((p) => (
         <div key={p.name} className="flex items-center gap-2">
