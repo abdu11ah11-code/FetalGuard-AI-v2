@@ -28,8 +28,8 @@ here are in-sample and favour it.
 The FetalGuard detector agrees with the experts better than the three classic published methods,
 including the SisPorto method that produced the UCI features, on every baseline metric and on both
 event F1 scores. It is second only to WMFB, which was trained on these records. Our deceleration
-sensitivity is 0.863 and our PPV 0.615. Most disagreements are extra short decelerations that the
-experts did not mark, which is consistent with the high deceleration counts seen on CTU-UHB
+sensitivity is 0.863 and our PPV 0.615. The main disagreement is over-detection: the detector found 1,378
+decelerations where the experts marked 907. That is consistent with the high deceleration counts seen on CTU-UHB
 (Section III-C). Raising the 15-s / 15-bpm threshold, or merging events closer than 30 s, is a
 possible refinement. It was left unchanged so that this remains an untuned validation.
 
