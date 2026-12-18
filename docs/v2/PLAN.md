@@ -76,7 +76,7 @@ Paper-style report, README, architecture diagrams, model card, dataset cards, vi
 | Phase | State | PR |
 |---|---|---|
 | 1 Data engineering | done | #5 |
-| 2 Modelling | steps 1-5 done (classical, imbalance, deep, transfer, FHRMA detector check); robustness pass done (pooled and repeated nested CV on CTU-UHB, DeLong tests, calibration, quality ablation, CV-refined deceleration rule); step 6 ensemble on hold | branch `claude/v2-phase2-models` |
+| 2 Modelling | steps 1-5 done (classical, imbalance, deep, transfer, FHRMA detector check); robustness pass done (pooled and repeated nested CV on CTU-UHB, DeLong tests, calibration, quality ablation, CV-refined deceleration rule); step 6 ensembles and final comparison done (`reports/v2/phase2/final_results.md`) | branch `claude/v2-phase2-models` (Phase 2 PR) |
 | 3-6 | not started (parts of Phase 3 evaluation pulled forward by the robustness pass) | |
 
 ### Known weaknesses and what was done about them
