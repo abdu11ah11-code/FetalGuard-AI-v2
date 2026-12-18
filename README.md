@@ -27,10 +27,11 @@ Headline numbers, stated with their weaknesses:
   [`reports/v2/phase2/ctu_robustness_table.md`](reports/v2/phase2/ctu_robustness_table.md).
 - **JNU-CTG** Normal / Abnormal: raw-trace CNN ROC-AUC 0.898 vs 0.869 for features (n = 4,154 test).
   This label is an expert reading of the trace, not an outcome.
-- **Detector** vs the FHRMA expert consensus: second only to the method trained on those records;
-  over-detection of decelerations is reduced by a cross-validated rule (`figo.DECEL_REFINED`).
-- Deep-model probabilities are poorly calibrated (ECE 0.30-0.39 on CTU-UHB) and must be recalibrated
-  before any alarm threshold is used.
+- **Detector** vs the FHRMA expert consensus: second only to the method trained on those records.
+  A cross-validated rule (`figo.DECEL_REFINED`) brings the deceleration count close to the experts',
+  but rebuilding the CTU-UHB features with it did not change acidaemia AUC, so FIGO definitions stay.
+- Raw deep-model probabilities overstate risk (ECE 0.30-0.39 on CTU-UHB). Platt scaling fitted on
+  development folds brings this to 0.01-0.04; use the recalibrated scores for any alarm threshold.
 
 Tests run on every push (GitHub Actions: `pytest`, error lint, frontend build).
 

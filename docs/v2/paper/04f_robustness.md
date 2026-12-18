@@ -76,8 +76,18 @@ tree models are reasonably calibrated (ECE 0.05-0.08), the linear probes less so
 networks trained end-to-end are not (ECE 0.30-0.39). Those networks were trained with a positive-class
 weight of about 13 (n_neg / n_pos), so their mean predicted risk is 0.38-0.46 against an observed rate
 of 0.072; their scores rank
-deliveries usefully but their probabilities must not be read as risks. Recalibration (Platt or
-isotonic, fitted on development folds) is required before any threshold is set (Phase 3).
+deliveries usefully but their probabilities must not be read as risks.
+
+**Recalibration** (`scripts/v2/phase2_recalibration.py`, `reports/v2/phase2/recalibration_table.md`).
+Platt scaling and isotonic regression were fitted on development out-of-fold predictions only:
+development rows are cross-fitted (calibrator from the other four folds) and test rows use a
+calibrator fitted on all development rows. On CTU-UHB, Platt scaling brings the pooled ECE of the
+end-to-end networks from 0.30-0.39 to 0.01-0.04 and their test Brier score from 0.15-0.22 to about 0.06,
+with ROC-AUC unchanged (the mapping is monotone). On the test set alone, ECE after Platt is 0.03-0.08
+for every model; with 8 positives this is about as low as can be measured. On JNU-CTG the networks
+underpredict slightly (mean 0.45-0.50 against 0.54 observed, ECE 0.04-0.09) and Platt scaling brings
+them to 0.01-0.02 on the test set. Platt-scaled scores are saved next to the raw ones
+(`data/processed/v2/preds/ctu_*_platt.csv`), and any alarm threshold should be set on them.
 
 ## 4. Deceleration over-detection
 
@@ -98,6 +108,18 @@ findings:
    switching would need the features rebuilt and every model retrained.
 
 The honest conclusion is that the count of decelerations can be brought close to the experts' count,
-but the agreement on *which* decelerations are real does not improve. Closing the remaining gap to
+but the agreement on *which* decelerations are real does not improve.
+
+**Downstream effect** (`scripts/v2/phase2_refined_features.py`,
+`reports/v2/phase2/refined_features_table.md`). All 552 CTU-UHB recordings were re-extracted twice. The
+FIGO-rule rebuild reproduces the committed feature table exactly (maximum difference 0), and the
+refined-rule table was scored with the same repeated nested CV (same outer splits and seeds). Variable
+decelerations in the last 30 minutes fall from a median of 7 to 5. The acidaemia AUC does not change
+for any feature model: differences of -0.014 to +0.012, every DeLong p > 0.5 (XGBoost 0.712 vs 0.700 mean
+over repeats). The rule-based FIGO class gets *worse*: merging turns more events into prolonged
+decelerations, so "Pathological" grows from 10 to 58 deliveries while its acidaemia rate falls from
+30 % to 8.6 %, close to the base rate of 7.2 %. **Decision: the FIGO definitions stay the default** for
+every feature table. The refined rule remains available (`FETALGUARD_DECEL=refined`) for detection
+counts, where it matches the expert count better. Closing the remaining gap to
 WMFB (F1 0.717 strict, trained on these records) probably needs a better baseline estimate rather than
 a different event threshold; this was not tested.

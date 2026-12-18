@@ -85,8 +85,8 @@ Paper-style report, README, architecture diagrams, model card, dataset cards, vi
 | CTU-UHB test set has only 8 acidaemic deliveries | Pooled out-of-sample and 5 x 5-fold nested CV on all 552 (40 acidaemic): `reports/v2/phase2/ctu_robustness_table.md` |
 | Models ranked by single test-set AUCs | Paired DeLong tests (`fetalguard/stats.py`) |
 | Signal quality confounded with acidaemia | Quality-only model and AUC by quality grade in the same report |
-| No calibration for v2 models | Brier and ECE per model; deep models need recalibration before any threshold is used |
-| Detector over-detects decelerations | CV-chosen rule `figo.DECEL_REFINED` (opt-in): `reports/v2/phase2/detector_refine_table.md` |
+| No calibration for v2 models | Brier and ECE per model; Platt / isotonic recalibration fitted on development folds (`recalibration_table.md`): CTU-UHB network ECE 0.30-0.39 → 0.01-0.04 |
+| Detector over-detects decelerations | CV-chosen rule `figo.DECEL_REFINED` cuts the count to near the experts' (`detector_refine_table.md`); CTU-UHB features rebuilt with it give no AUC change and a worse FIGO rule class (`refined_features_table.md`), so FIGO definitions stay the default |
 | UCI has no patient id | Cannot be fixed; exams grouped by source file |
 | JNU label is an expert reading, not outcome | Stated in every result; CTU-UHB is the only outcome dataset |
 | No automated checks | GitHub Actions: lint, tests, frontend build (`.github/workflows/ci.yml`) |

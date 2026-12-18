@@ -32,6 +32,8 @@ the rules need context (gestation, medication, clinical picture) that a trace al
 """
 from __future__ import annotations
 
+import os
+
 from dataclasses import asdict, dataclass
 
 import numpy as np
@@ -132,6 +134,11 @@ def detect_contractions(uc, fs=FS, min_rise=10.0, min_s=30.0, max_s=240.0):
 # (reports/v2/phase2/detector_refine_table.md). It cuts over-detection (1,378 -> ~980 events vs 907 expert)
 # at equal F1; opt-in, because the committed feature tables were built with the FIGO defaults.
 DECEL_REFINED = {"decel_amp": 20.0, "decel_dur": 15.0, "decel_merge_s": 15.0}
+DECEL_FIGO = {"decel_amp": 15.0, "decel_dur": 15.0, "decel_merge_s": 0.0}
+# Rule used when a caller does not pass the deceleration parameters (feature extraction). Set the
+# environment variable FETALGUARD_DECEL=refined before import to build features with the refined rule
+# (inherited by joblib worker processes).
+DECEL_DEFAULT = DECEL_REFINED if os.environ.get("FETALGUARD_DECEL", "").lower() == "refined" else DECEL_FIGO
 
 
 def _merge_runs(rs, gap):
@@ -145,15 +152,18 @@ def _merge_runs(rs, gap):
     return out
 
 
-def detect_events(fhr, base, fs=FS, gest_weeks=None, contractions=(), decel_amp=15.0, decel_dur=15.0,
-                  decel_merge_s=0.0):
+def detect_events(fhr, base, fs=FS, gest_weeks=None, contractions=(), decel_amp=None, decel_dur=None,
+                  decel_merge_s=None):
     """Accelerations and decelerations relative to the baseline curve.
 
-    ``decel_amp`` / ``decel_dur`` are the FIGO minimum depth (bpm) and duration (s). ``decel_merge_s`` > 0
-    joins deceleration runs separated by a shorter partial recovery into one event. The defaults are the
-    FIGO definitions used for every feature table; ``DECEL_REFINED`` holds the values cross-validated
-    against the FHRMA expert consensus (scripts/v2/phase2_detector_refine.py).
+    ``decel_amp`` / ``decel_dur`` are the minimum depth (bpm) and duration (s). ``decel_merge_s`` > 0
+    joins deceleration runs separated by a shorter partial recovery into one event. Arguments left as
+    None take ``DECEL_DEFAULT``: the FIGO definitions (15 bpm, 15 s, no merge) unless FETALGUARD_DECEL=refined,
+    which selects ``DECEL_REFINED`` (cross-validated on FHRMA, scripts/v2/phase2_detector_refine.py).
     """
+    decel_amp = DECEL_DEFAULT["decel_amp"] if decel_amp is None else decel_amp
+    decel_dur = DECEL_DEFAULT["decel_dur"] if decel_dur is None else decel_dur
+    decel_merge_s = DECEL_DEFAULT["decel_merge_s"] if decel_merge_s is None else decel_merge_s
     x = np.asarray(fhr, float)
     dev = _rmean(x - base, 3 * fs)
     dev[np.isnan(x) | np.isnan(base)] = np.nan

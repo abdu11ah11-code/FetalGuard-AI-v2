@@ -162,3 +162,10 @@ def test_decel_merge_joins_split_deceleration():
     assert len(merged) == 1 and merged[0].duration_s > 60
     assert dec(decel_amp=30) == []
     assert len(dec(**figo.DECEL_REFINED)) == 1
+
+
+def test_feature_extraction_uses_figo_rule_by_default():
+    import os
+    from fetalguard.features import figo
+    if os.environ.get("FETALGUARD_DECEL", "").lower() != "refined":
+        assert figo.DECEL_DEFAULT == figo.DECEL_FIGO
