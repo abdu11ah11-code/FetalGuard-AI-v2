@@ -41,7 +41,7 @@ export default function App() {
           <nav className="ml-auto flex gap-1 overflow-x-auto">
             {NAV.map((n) => (
               <NavLink key={n.to} to={n.to} end
-                className={({ isActive }) => `px-3 py-1.5 rounded-full text-[15px] whitespace-nowrap transition-colors ${isActive ? 'bg-ink text-white' : 'text-ink-2 hover:bg-hair'}`}>
+                className={({ isActive }) => `px-3 py-1.5 rounded-full text-[15px] whitespace-nowrap transition-colors ${isActive ? 'bg-pen text-white' : 'text-ink-2 hover:bg-hair'}`}>
                 {n.label}
               </NavLink>
             ))}

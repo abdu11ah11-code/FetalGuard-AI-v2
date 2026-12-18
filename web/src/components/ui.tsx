@@ -4,8 +4,8 @@ import { CLASS_BG, CLASS_COLOR, type ClassName, pct } from '../data'
 export function HeartMark({ size = 28 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
-      <rect width="32" height="32" rx="9" fill="#18202e" />
-      <path d="M4 17h6l2-5 3 10 3-14 3 9h7" fill="none" stroke="#e8705f" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <rect width="32" height="32" rx="9" fill="#234bcc" />
+      <path d="M4 17h6l2-5 3 10 3-14 3 9h7" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }

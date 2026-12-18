@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Trace } from '../components/Trace'
+import PaperScene from '../components/PaperScene'
 import { Page } from '../components/ui'
 import { type Results, useData, pct } from '../data'
 
@@ -36,11 +37,11 @@ export default function Home() {
     <>
       <section className="relative overflow-hidden">
         <Page>
-          <div className="grid lg:grid-cols-[1.05fr_1fr] gap-10 items-center pt-14 pb-16">
+          <div className="grid lg:grid-cols-[5fr_7fr] gap-10 items-center pt-12 pb-16">
             <div className="fade-up">
               <div className="eyebrow text-pen">Machine learning · Cardiotocography · Version 2</div>
-              <h1 className="display text-5xl md:text-6xl font-semibold leading-[1.02] mt-4">
-                Reading a baby's heartbeat, <em className="text-pen font-medium">carefully.</em>
+              <h1 className="display text-5xl md:text-7xl font-medium leading-[1.02] tracking-[-0.04em] mt-4">
+                Reading a baby's heartbeat, <em className="text-pen">carefully.</em>
               </h1>
               <p className="mt-6 text-lg text-ink-2 max-w-xl">
                 During pregnancy and labour, doctors watch a strip of the baby's heart rate called a CTG.
@@ -52,12 +53,8 @@ export default function Home() {
               </div>
               <p className="mt-6 text-sm text-muted max-w-md">A university research demo. It is not a medical device and must not be used to make decisions about anyone's care.</p>
             </div>
-            <div className="fade-up" style={{ animationDelay: '.15s' }}>
-              <Trace height={300} />
-              <div className="mt-3 flex justify-between text-sm text-muted">
-                <span><b className="text-ink">Green band</b>: normal resting heart rate (110 to 160 bpm)</span>
-                <span>10 minutes</span>
-              </div>
+            <div className="fade-up min-w-0" style={{ animationDelay: '.15s' }}>
+              <PaperScene />
             </div>
           </div>
         </Page>

@@ -103,7 +103,7 @@ export default function Try() {
                       <div className="relative h-4">
                         <div className="absolute left-1/2 top-0 bottom-0 w-px bg-rule" />
                         <div className="absolute top-0.5 bottom-0.5 rounded-sm" style={{
-                          background: r.v > 0 ? '#c8483b' : '#33658a',
+                          background: r.v > 0 ? '#234bcc' : '#8493a2',
                           left: r.v > 0 ? '50%' : `${50 - Math.sqrt(Math.abs(r.v) / maxAbs) * 50}%`,
                           width: `${Math.sqrt(Math.abs(r.v) / maxAbs) * 50}%`,
                         }} />

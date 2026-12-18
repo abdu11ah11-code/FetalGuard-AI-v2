@@ -59,7 +59,7 @@ export default function Delivery() {
             {list.map((r) => (
               <button key={r.id} onClick={() => setSel(r.id)}
                 className={`w-full text-left px-3 py-2 rounded-xl flex items-center gap-3 text-sm ${r.id === cur?.id ? 'bg-ink text-white' : 'hover:bg-hair'}`}>
-                <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: r.y ? '#c0392b' : '#8b93a1' }} />
+                <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: r.y ? '#b3261e' : '#8493a2' }} />
                 <span className="font-bold">Birth {r.id.replace('ctu_', '#')}</span>
                 <span className="ml-auto tnum opacity-80">pH {fmt(r.ph, 2)}</span>
                 <span className="tnum w-14 text-right font-bold">{Math.round(r.rank * 100)}</span>
@@ -88,20 +88,20 @@ function Strip({ recs, thr, sel, onSel }: { recs: CtuRecord[]; thr: number; sel?
   return (
     <div className="mt-6 relative">
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto">
-        <rect x={thr * W} y={0} width={W - thr * W} height={H - 20} fill="#fbe4e1" opacity=".7" rx="6" />
-        <line x1={thr * W} x2={thr * W} y1={0} y2={H - 20} stroke="#c8483b" strokeWidth="2" strokeDasharray="4 3" />
-        <text x={thr * W + 8} y={14} fontSize="12" fill="#9f3428" fontWeight="700">alarm</text>
+        <rect x={thr * W} y={0} width={W - thr * W} height={H - 20} fill="#eff4ff" opacity=".7" rx="6" />
+        <line x1={thr * W} x2={thr * W} y1={0} y2={H - 20} stroke="#234bcc" strokeWidth="2" strokeDasharray="4 3" />
+        <text x={thr * W + 8} y={14} fontSize="12" fill="#183899" fontWeight="700">alarm</text>
         {recs.map((r, i) => {
           const yj = 10 + ((i * 7919) % 97) / 97 * (H - 45)
           const isSel = r.id === sel
           return (
             <circle key={r.id} cx={r.rank * W} cy={r.y ? (H - 20) / 2 + (yj - (H - 45) / 2) * 0.5 : yj} r={isSel ? 7 : r.y ? 5 : 3}
-              fill={r.y ? '#c0392b' : '#8b93a1'} opacity={r.y ? 0.95 : 0.45} stroke={isSel ? '#1d2433' : 'none'} strokeWidth="2.5"
+              fill={r.y ? '#b3261e' : '#8493a2'} opacity={r.y ? 0.95 : 0.45} stroke={isSel ? '#102338' : 'none'} strokeWidth="2.5"
               style={{ cursor: 'pointer' }} onClick={() => onSel(r.id)} />
           )
         })}
-        <text x={0} y={H - 4} fontSize="12" fill="#5f6878">lower risk</text>
-        <text x={W} y={H - 4} fontSize="12" fill="#5f6878" textAnchor="end">higher risk</text>
+        <text x={0} y={H - 4} fontSize="12" fill="#496073">lower risk</text>
+        <text x={W} y={H - 4} fontSize="12" fill="#496073" textAnchor="end">higher risk</text>
       </svg>
     </div>
   )

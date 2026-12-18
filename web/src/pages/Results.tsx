@@ -12,7 +12,7 @@ const NICE: Record<string, string> = {
   'Top-3 ensemble': 'Top-3 ensemble', 'Stacked ensemble': 'Stacked ensemble',
 }
 const group = (k: string): Row['group'] => (k.startsWith('Ensemble') ? 'ensemble' : DEEP.includes(k) ? 'deep' : 'classic')
-const GROUP_COLOR = { classic: '#33658a', deep: '#7a4fa0', ensemble: '#c8483b' }
+const GROUP_COLOR = { classic: '#8493a2', deep: '#4068e4', ensemble: '#142e79' }
 
 export default function Results() {
   const { data, error } = useData<R>('results_raw')

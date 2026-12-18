@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 
 export const CLASSES = ['Normal', 'Suspect', 'Pathological'] as const
 export type ClassName = (typeof CLASSES)[number]
-export const CLASS_COLOR: Record<ClassName, string> = { Normal: '#2f8f5b', Suspect: '#b7791f', Pathological: '#c0392b' }
-export const CLASS_BG: Record<ClassName, string> = { Normal: '#e5f3ea', Suspect: '#fbf0d9', Pathological: '#fbe4e1' }
+export const CLASS_COLOR: Record<ClassName, string> = { Normal: '#10662c', Suspect: '#845400', Pathological: '#b3261e' }
+export const CLASS_BG: Record<ClassName, string> = { Normal: '#e7f7ea', Suspect: '#fff4d9', Pathological: '#fde9e8' }
 
 // ---------------------------------------------------------------- loading
 const cache = new Map<string, Promise<unknown>>()

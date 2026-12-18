@@ -37,15 +37,15 @@ export function Trace({ kind = 'normal', height = 260, labels = true, animate = 
   const y = (v: number) => ((200 - v) / 120) * top // 80-200 bpm
   const yc = (v: number) => top + 14 + ((100 - v) / 100) * (height - top - 22)
   const path = (arr: number[], f: (v: number) => number) => arr.map((v, i) => `${i ? 'L' : 'M'}${((i / (arr.length - 1)) * W).toFixed(1)} ${f(v).toFixed(1)}`).join('')
-  const pen = kind === 'normal' ? '#1d2433' : '#c8483b'
+  const pen = kind === 'normal' ? '#102338' : '#b3261e'
   return (
     <div className="ctg-paper rounded-2xl border border-rule overflow-hidden relative" style={{ height }}>
       <svg viewBox={`0 0 ${W} ${height}`} preserveAspectRatio="none" className="absolute inset-0 w-full h-full">
-        <rect x="0" y={y(160)} width={W} height={y(110) - y(160)} fill="#2f8f5b" opacity="0.07" />
-        <line x1="0" x2={W} y1={top + 7} y2={top + 7} stroke="#eab8ae" strokeWidth="2" />
+        <rect x="0" y={y(160)} width={W} height={y(110) - y(160)} fill="#10662c" opacity="0.07" />
+        <line x1="0" x2={W} y1={top + 7} y2={top + 7} stroke="#aabdcf" strokeWidth="2" />
         <path d={path(fhr, y)} fill="none" stroke={pen} strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round"
           style={animate ? ({ strokeDasharray: 4000, ['--len' as string]: 4000, animation: 'draw 3.2s ease-out both' }) : undefined} pathLength={4000} />
-        <path d={path(uc, yc)} fill="none" stroke="#5f6878" strokeWidth="1.6" vectorEffect="non-scaling-stroke"
+        <path d={path(uc, yc)} fill="none" stroke="#234bcc" strokeWidth="1.6" vectorEffect="non-scaling-stroke"
           style={animate ? ({ strokeDasharray: 4000, ['--len' as string]: 4000, animation: 'draw 3.2s ease-out .3s both' }) : undefined} pathLength={4000} />
       </svg>
       {labels && (
