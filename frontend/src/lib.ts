@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ClassName } from './types'
 
 export const CLASSES: ClassName[] = ['Normal', 'Suspect', 'Pathological']
@@ -11,7 +11,7 @@ export const CLASS_FILL: Record<ClassName, string> = {
 }
 /** Text-safe inks for the same classes (>= 4.5:1 on white). */
 export const CLASS_INK: Record<ClassName, string> = {
-  Normal: '#0a7d1d',
+  Normal: '#10662c',
   Suspect: '#845400',
   Pathological: '#b3261e',
 }
@@ -46,12 +46,30 @@ export function useApi<T>(fn: () => Promise<T>, deps: unknown[] = []) {
   const [data, setData] = useState<T | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
+  // A slow response from an earlier filter or record must never replace the current view.
+  const generation = useRef(0)
   const load = useCallback(() => {
+    const current = ++generation.current
     setLoading(true)
     setError(null)
-    fn().then(setData).catch((e: Error) => setError(e.message)).finally(() => setLoading(false))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    Promise.resolve().then(fn).then(
+      value => {
+        if (current === generation.current) setData(value)
+      },
+      (e: unknown) => {
+        if (current === generation.current) setError(e instanceof Error ? e.message : String(e))
+      },
+    ).finally(() => {
+      if (current === generation.current) setLoading(false)
+    })
+    // Callers pass a dependency list for their request parameters.
+    // oxlint-disable-next-line react/use-memo, react-hooks/exhaustive-deps
   }, deps)
-  useEffect(load, [load])
+  useEffect(() => {
+    load()
+    // Invalidate outstanding responses, including retries.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+    return () => { generation.current++ }
+  }, [load])
   return { data, error, loading, reload: load }
 }

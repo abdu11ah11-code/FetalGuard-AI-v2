@@ -1,3 +1,4 @@
+import { parseCells, numeric } from './pages/assessmentCsv'
 /**
  * Static stand-in for the FastAPI backend, used by `npm run build:demo` (the online preview).
  * Predictions come from demo/demo-data.json, precomputed by `python -m backend.export_static`
@@ -44,10 +45,10 @@ function save() {
   try { localStorage.setItem(STORE, JSON.stringify(rows)) } catch { /* storage unavailable */ }
 }
 
-function make(id: string, extra: Partial<Assessment>): Assessment {
+function make(id: string, extra: Partial<Assessment>, persist = true): Assessment {
   const p = D.predictions[id]
   return {
-    id: nextId++, record_id: id, created_at: new Date().toISOString(), source: 'sample', batch_id: null,
+    id: persist ? nextId++ : null, record_id: id, created_at: new Date().toISOString(), source: 'sample', batch_id: null,
     features: p.features, predicted_class: p.predicted_class, probabilities: p.probabilities,
     review_priority: p.review_priority, priority_reason: p.priority_reason, reference_label: p.reference_label,
     agrees_with_reference: p.reference_label === p.predicted_class, model_name: p.model_name, notes: null, ...extra,
@@ -84,12 +85,12 @@ function detail(r: Assessment): AssessmentDetail {
 }
 
 function parseCsv(text: string) {
-  const lines = text.trim().split(/\r?\n/).filter((l) => l.trim())
-  const split = (l: string) => l.split(',').map((c) => c.trim().replace(/^"|"$/g, ''))
-  const header = split(lines[0])
+  const { rows, quoted } = parseCells(text)
+  if (quoted) throw new ApiError(400, 'Unclosed CSV quote.')
+  const header = rows.shift() ?? []
   const lower = Object.fromEntries(FEATURES.map((k) => [k.toLowerCase(), k]))
   const cols = header.map((h) => KAGGLE[h] ?? lower[h.toLowerCase()] ?? h)
-  return { cols, body: lines.slice(1).map(split) }
+  return { cols, body: rows }
 }
 
 const LABEL: Record<string, ClassName> = { '1': 'Normal', '2': 'Suspect', '3': 'Pathological', '1.0': 'Normal', '2.0': 'Suspect', '3.0': 'Pathological', normal: 'Normal', suspect: 'Suspect', pathological: 'Pathological' }
@@ -104,7 +105,10 @@ function runBatch(text: string, filename: string, createdAt?: string): BatchResu
   const matched: string[] = []
   body.forEach((cells, i) => {
     const f: Features = {}
-    FEATURES.forEach((k) => { f[k] = Number(cells[cols.indexOf(k)]) })
+    FEATURES.forEach((k) => {
+      const cell = cells[cols.indexOf(k)] ?? ''
+      f[k] = numeric(cell) ? Number(cell) : NaN
+    })
     if (FEATURES.some((k) => Number.isNaN(f[k]))) throw new ApiError(400, `Non-numeric or empty values in CSV row ${i + 2}`)
     const id = byKey.get(keyOf(f))
     if (!id) throw new ApiError(400, `Row ${i + 2} is not one of the 423 held-out records. ${NOT_HELD_OUT}`)
@@ -129,11 +133,12 @@ function runBatch(text: string, filename: string, createdAt?: string): BatchResu
 }
 
 // Load saved history, or seed the demo (after every declaration above is initialised)
+let restored = false
 try {
   const saved = localStorage.getItem(STORE)
-  if (saved) { rows = JSON.parse(saved); nextId = Math.max(0, ...rows.map((r) => r.id ?? 0)) + 1 }
+  if (saved) { rows = JSON.parse(saved); restored = true; nextId = Math.max(0, ...rows.map((r) => r.id ?? 0)) + 1 }
 } catch { /* ignore */ }
-if (!rows.length) { seed(); save() }
+if (!restored) { seed(); save() }
 
 const ok = <T,>(v: T) => new Promise<T>((r) => setTimeout(() => r(v), 60))
 
@@ -155,15 +160,15 @@ export const staticApi = {
     const items = D.samples.filter((s) => !cls || s.label === cls)
     return staticApi.sample(items[Math.floor(Math.random() * items.length)].record_id)
   },
-  predict: (body: { features: Features; source: 'manual' | 'sample'; record_id?: string; reference_label?: ClassName | null; notes?: string }) => {
+  predict: (body: { features: Features; source: 'manual' | 'sample'; save?: boolean; record_id?: string; reference_label?: ClassName | null; notes?: string }) => {
     const id = byKey.get(keyOf(body.features))
     if (!id) return Promise.reject(new ApiError(400, NOT_HELD_OUT))
     const a = make(id, {
-      record_id: body.record_id || `FG-${String(rows.length + 1).padStart(5, '0')}`, source: body.source,
+      record_id: body.record_id || `FG-${String(nextId).padStart(5, '0')}`, source: body.source,
       reference_label: body.reference_label ?? null, notes: body.notes ?? null,
-    })
+    }, body.save !== false)
     a.agrees_with_reference = a.reference_label ? a.reference_label === a.predicted_class : null
-    rows.push(a); save()
+    if (body.save !== false) { rows.push(a); save() }
     return ok(detail(a))
   },
   batch: async (file: File) => runBatch(await file.text(), file.name),

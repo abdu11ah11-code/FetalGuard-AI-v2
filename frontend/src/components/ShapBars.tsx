@@ -1,44 +1,46 @@
-import { fmtValue } from '../lib'
+import { useState } from 'react'
+import { useMeta } from '../meta'
 import type { Contribution } from '../types'
 
-/**
- * Diverging horizontal bars for one record's SHAP contributions to the predicted class.
- * Toward the class: teal-dark. Away from it: neutral slate. A zero line sits in the middle.
- */
-export function ShapBars({ contributions, cls, top = 10, names }: {
+export function ShapBars({ contributions, cls, top = 8, names }: {
   contributions: Contribution[]; cls: string; top?: number; names?: Record<string, string>
 }) {
-  const rows = contributions.slice(0, top)
-  const max = Math.max(...rows.map((r) => Math.abs(r.impact)), 1e-9)
-  const rest = contributions.slice(top).reduce((a, r) => a + r.impact, 0)
+  const { features } = useMeta()
+  const [expanded, setExpanded] = useState(false)
+  const rows = [...contributions].sort((a, b) => Math.abs(b.impact) - Math.abs(a.impact))
+  const max = Math.abs(rows[0]?.impact ?? 0) || 1
+  if (!rows.length) return <p>No contributions available.</p>
   return (
-    <div>
-      <div className="mb-2 grid grid-cols-[minmax(6.5rem,13rem)_1fr_3.5rem] sm:grid-cols-[minmax(9rem,13rem)_1fr_4rem] gap-3 text-xs text-muted">
-        <span>Feature = value</span>
-        <span className="flex justify-between gap-2"><span>← lowers {cls}</span><span className="text-right">raises it →</span></span>
-        <span className="text-right">SHAP</span>
+    <div className="min-w-0 text-sm tabular-nums">
+      <div className="flex flex-wrap justify-between gap-2 border-b border-rule pb-2 font-bold">
+        <span>Effect on {cls}</span><span>SHAP</span>
       </div>
-      <ul className="space-y-1.5">
-        {rows.map((r) => {
-          const w = (Math.abs(r.impact) / max) * 50
-          const pos = r.impact >= 0
+      <ol className="divide-y divide-rule">
+        {rows.slice(0, expanded ? rows.length : top).map(({ feature, value, impact }) => {
+          const meta = features.find(f => f.key === feature)
+          const positive = impact > 0
+          const magnitude = Math.abs(impact)
           return (
-            <li key={r.feature} className="grid grid-cols-[minmax(6.5rem,13rem)_1fr_3.5rem] sm:grid-cols-[minmax(9rem,13rem)_1fr_4rem] items-center gap-3 text-sm"
-              title={`${names?.[r.feature] ?? r.feature} = ${fmtValue(r.value)}; contribution ${r.impact.toFixed(3)}`}>
-              <span className="truncate"><b>{r.feature}</b> <span className="text-muted">= {fmtValue(r.value)}</span></span>
-              <div className="relative h-4" aria-hidden>
-                <div className="absolute inset-y-0 left-1/2 w-px bg-faint" />
-                <div className={`absolute top-0.5 h-3 ${pos ? 'rounded-r bg-teal-700' : 'rounded-l bg-[#8aa09e]'}`}
-                  style={pos ? { left: '50%', width: `${w}%` } : { right: '50%', width: `${w}%` }} />
+            <li key={feature} className="py-2">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                <span><b>{names?.[feature] ?? meta?.name ?? feature}</b> <span className="text-muted">({feature}) · {value} {meta?.unit}</span></span>
+                <span className={positive ? 'text-teal-700' : 'text-[#554585]'}>
+                  {positive ? 'Raises' : impact < 0 ? 'Lowers' : 'No change'} <b>{positive ? '+' : ''}{magnitude && magnitude < 0.001 ? impact.toExponential(1) : impact.toFixed(3)}</b>
+                </span>
               </div>
-              <span className={`text-right font-bold ${pos ? 'text-teal-700' : 'text-muted'}`}>{r.impact > 0 ? '+' : ''}{r.impact.toFixed(2)}</span>
+              <div aria-hidden className="relative mt-1 h-3 rounded bg-page">
+                <div className={positive ? 'absolute inset-y-0 left-1/2 rounded-r bg-teal-600' : 'absolute inset-y-0 right-1/2 rounded-l bg-[#7056A4]'}
+                  style={{ width: (50 * magnitude / max) + '%' }} />
+                <div className="absolute -inset-y-0.5 left-1/2 w-px bg-ink" />
+              </div>
             </li>
           )
         })}
-      </ul>
-      {contributions.length > top && (
-        <p className="mt-2 text-xs text-muted">The other {contributions.length - top} features add {rest >= 0 ? '+' : ''}{rest.toFixed(2)} together.</p>
-      )}
+      </ol>
+      {rows.length > top && <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}
+        className="mt-2 rounded-[10px] border border-rule bg-paper px-4 py-2 font-bold text-teal-700 hover:bg-teal-50">
+        {expanded ? 'Show strongest ' + top : 'Show all ' + rows.length}
+      </button>}
     </div>
   )
 }

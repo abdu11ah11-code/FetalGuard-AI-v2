@@ -3,33 +3,35 @@
 @import "@fontsource/atkinson-hyperlegible/700.css";
 @import "@fontsource/atkinson-hyperlegible/400-italic.css";
 
-/*
-  FetalGuard AI tokens
-  White and teal (from the brief). Atkinson Hyperlegible was drawn for low-vision readers,
-  which suits a clinical-style dashboard where misreading a number matters.
-  Status colours are reserved for the three classes and always ship with an icon + label.
-*/
+@import "@fontsource/newsreader/latin-500.css";
+@import "@fontsource/newsreader/latin-500-italic.css";
+
 @theme {
+  --font-display: "Newsreader", Georgia, serif;
+  --radius-lg: 10px;
+  --radius-xl: 10px;
   --font-sans: "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
 
-  --color-page: #f3f7f7;
+  --color-page: #f7f8f5;
   --color-paper: #ffffff;
-  --color-ink: #0e2a2a;
-  --color-muted: #4e6664;
-  --color-faint: #7d9391;
-  --color-rule: #d5e3e1;
-  --color-hair: #e8f0ef;
-
-  --color-teal-50: #e6f4f2;
-  --color-teal-100: #cceae6;
-  --color-teal-200: #99d4cd;
-  --color-teal-400: #2fa69a;
-  --color-teal-600: #0f766e;
-  --color-teal-700: #0c625b;
-  --color-teal-800: #0a4d48;
-
+  --color-ink: #102338;
+  --color-muted: #496073;
+  --color-faint: #607183;
+  --color-rule: #d9e1e5;
+  --color-hair: #ecf0f4;
+  --color-teal-50: #eff4ff;
+  --color-teal-100: #dce7ff;
+  --color-teal-200: #bfd1ff;
+  --color-teal-300: #99b6ff;
+  --color-teal-400: #7294f5;
+  --color-teal-500: #4068e4;
+  --color-teal-600: #234bcc;
+  --color-teal-700: #183899;
+  --color-teal-800: #142e79;
+  --color-teal-900: #12265d;
+  --color-teal-950: #101c40;
   --color-normal: #0aac23;
-  --color-normal-ink: #0a7d1d;
+  --color-normal-ink: #10662c;
   --color-normal-bg: #e7f7ea;
   --color-suspect: #f2a600;
   --color-suspect-ink: #845400;
@@ -51,35 +53,67 @@
     font-feature-settings: "tnum" 1;
     -webkit-font-smoothing: antialiased;
   }
-  body { font-size: 15px; line-height: 1.5; }
-  :focus-visible { outline: 3px solid var(--color-teal-400); outline-offset: 2px; border-radius: 4px; }
-  ::selection { background: var(--color-teal-100); }
-  h1, h2, h3 { text-wrap: balance; }
+  body { font: 1rem/1.5 var(--font-sans); font-variant-numeric: tabular-nums; }
+  :focus-visible { outline: 3px solid var(--color-teal-600); outline-offset: 3px; }
+  ::selection { background: var(--color-teal-100); color: var(--color-ink); }
+  h1, h2, h3 { text-wrap: balance; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+  h1 { font-size: clamp(1.875rem, 2vw + 1rem, 2.25rem); letter-spacing: -0.02em; }
+  h2 { font-size: clamp(1.25rem, 1vw + 1rem, 1.5rem); }
+  h3 { font-size: 1.125rem; }
+  small { font-size: 0.875rem; }
+
+  button { cursor: pointer; border-radius: var(--radius-lg); }
+  button:not([class]) {
+    padding: 0.5rem 1rem;
+    min-height: 2.75rem;
+    background: var(--color-teal-600);
+    color: white;
+    font-weight: 700;
+  }
+  button:not([class]):enabled:hover { background: var(--color-teal-700); }
+  input { accent-color: var(--color-teal-600); }
+  :where(input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=hidden], [type=image]), select, textarea) {
+    min-width: 0;
+    max-width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #8493a2;
+    border-radius: var(--radius-lg);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+  ::placeholder { color: var(--color-faint); }
+  :is(input, select, textarea)[aria-invalid=true] { border-color: var(--color-path-ink); }
+  :is(button, input, select, textarea):disabled { cursor: not-allowed; opacity: 0.65; }
+  table { width: 100%; font-size: 0.875rem; }
+  th, td { padding: 0.75rem; text-align: start; }
+  th { font-weight: 700; color: var(--color-muted); }
+  tr { border-bottom: 1px solid var(--color-rule); }
+}
+
+@layer components {
+  .fg-hero-title {
+    font: 500 clamp(2.75rem, 6vw, 5.25rem)/1.04 var(--font-display);
+    letter-spacing: -0.035em;
+  }
 }
 
 /* CTG chart paper: the bold element of the design. Fine 1-unit grid, heavier every 5th line,
    exactly like the trace paper clinicians read, used only behind the measurement strip. */
 .ctg-paper {
-  background-color: #fbfefd;
+  background-color: #fff;
   background-image:
-    linear-gradient(to right, rgba(15, 118, 110, 0.16) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 118, 110, 0.16) 1px, transparent 1px),
-    linear-gradient(to right, rgba(15, 118, 110, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 118, 110, 0.06) 1px, transparent 1px);
+    linear-gradient(to right, rgba(35, 75, 204, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(35, 75, 204, 0.16) 1px, transparent 1px),
+    linear-gradient(to right, rgba(35, 75, 204, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(35, 75, 204, 0.06) 1px, transparent 1px);
   background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
 }
 
-.recharts-wrapper :focus { outline: none; }
+
 .recharts-cartesian-axis-tick-value { fill: var(--color-muted); font-size: 12px; }
 
-/* Landing page: the one orchestrated moment. The trace draws itself left to right like a CTG
-   printing, then the annotations and the model's verdict appear. The resting state is the final
-   state, so with reduced motion everything is simply shown. */
-.fg-draw { stroke-dasharray: 1; animation: fg-draw 2.6s cubic-bezier(.4,.1,.3,1) both; }
-@keyframes fg-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-.fg-note { animation: fg-fade .5s ease-out 1.4s both; }
-.fg-verdict { animation: fg-fade .5s ease-out 2.6s both; }
-@keyframes fg-fade { from { opacity: 0; } to { opacity: 1; } }
+main[tabindex="-1"]:focus { outline: none; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -89,3 +123,22 @@
   .no-print { display: none !important; }
   html { background: white; }
 }
+
+/* Keep actions and reference data close to the record on compact screens. */
+@media (width < 80rem) {
+  .history-list table, .history-list tbody { display:block; min-width:0; }
+  .history-list thead { position:absolute; inset:0 auto auto 0; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .history-list tbody tr {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+    column-gap:8px;
+    padding:12px 0;
+  }
+  .history-list td { padding:4px 0; white-space:normal; overflow-wrap:anywhere; }
+  .history-list td:nth-child(even) { text-align:right; }
+  .history-list td:first-child { font-size:1rem; }
+  .history-list td:last-child > div { gap:8px; }
+}
+:where(main) :is(input,select,summary,[id]) { scroll-margin-top:5rem; }
+@media print { #root > div { display:block; } }

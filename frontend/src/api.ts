@@ -57,7 +57,7 @@ const liveApi = {
   samples: (cls?: ClassName, limit = 200) => request<{ total: number; items: SampleRow[] }>(`/api/samples${qs({ cls, limit })}`),
   sample: (id: string) => request<Sample>(`/api/samples/${encodeURIComponent(id)}`),
   randomSample: (cls?: ClassName) => request<Sample>(`/api/samples/random${qs({ cls })}`),
-  predict: (body: { features: Features; source: 'manual' | 'sample'; record_id?: string; reference_label?: ClassName | null; notes?: string }) =>
+  predict: (body: { features: Features; source: 'manual' | 'sample'; save?: boolean; record_id?: string; reference_label?: ClassName | null; notes?: string }) =>
     request<AssessmentDetail>('/api/predict', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
   batch: (file: File) => {
     const fd = new FormData()
