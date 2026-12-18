@@ -128,15 +128,44 @@ def detect_contractions(uc, fs=FS, min_rise=10.0, min_s=30.0, max_s=240.0):
     return out
 
 
-def detect_events(fhr, base, fs=FS, gest_weeks=None, contractions=()):
+# Deceleration rule chosen by repeated 5-fold CV over the 66 FHRMA records with strict one-to-one matching
+# (reports/v2/phase2/detector_refine_table.md). It cuts over-detection (1,378 -> ~980 events vs 907 expert)
+# at equal F1; opt-in, because the committed feature tables were built with the FIGO defaults.
+DECEL_REFINED = {"decel_amp": 20.0, "decel_dur": 15.0, "decel_merge_s": 15.0}
+
+
+def _merge_runs(rs, gap):
+    """Join runs separated by fewer than ``gap`` samples (a brief partial recovery inside one event)."""
+    out = []
+    for a, b in rs:
+        if out and a - out[-1][1] < gap:
+            out[-1] = (out[-1][0], b)
+        else:
+            out.append((a, b))
+    return out
+
+
+def detect_events(fhr, base, fs=FS, gest_weeks=None, contractions=(), decel_amp=15.0, decel_dur=15.0,
+                  decel_merge_s=0.0):
+    """Accelerations and decelerations relative to the baseline curve.
+
+    ``decel_amp`` / ``decel_dur`` are the FIGO minimum depth (bpm) and duration (s). ``decel_merge_s`` > 0
+    joins deceleration runs separated by a shorter partial recovery into one event. The defaults are the
+    FIGO definitions used for every feature table; ``DECEL_REFINED`` holds the values cross-validated
+    against the FHRMA expert consensus (scripts/v2/phase2_detector_refine.py).
+    """
     x = np.asarray(fhr, float)
     dev = _rmean(x - base, 3 * fs)
     dev[np.isnan(x) | np.isnan(base)] = np.nan
     acc_amp, acc_dur = (10.0, 10.0) if (gest_weeks is not None and gest_weeks < 32) else (15.0, 15.0)
     events: list[Event] = []
-    for sign, kind, amp_min, dur_min in ((+1, "acceleration", acc_amp, acc_dur), (-1, "deceleration", 15.0, 15.0)):
+    for sign, kind, amp_min, dur_min in ((+1, "acceleration", acc_amp, acc_dur),
+                                         (-1, "deceleration", decel_amp, decel_dur)):
         d = sign * dev
-        for a, b in runs(np.nan_to_num(d, nan=-1) >= 5.0):
+        rs = runs(np.nan_to_num(d, nan=-1) >= 5.0)
+        if kind == "deceleration" and decel_merge_s > 0:
+            rs = _merge_runs(rs, int(round(decel_merge_s * fs)))
+        for a, b in rs:
             dur = (b - a) / fs
             amp = float(np.nanmax(d[a:b]))
             if amp < amp_min or dur < dur_min:

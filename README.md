@@ -9,6 +9,31 @@ with SQLite history, and a React dashboard.
 > **Research prototype, not a medical device.** Predictions show resemblance to expert-labelled CTG
 > records, not confirmed clinical outcomes, and must not be used for diagnosis.
 
+## v2 research pipeline (in progress)
+
+The v1 dashboard below is a single-dataset demo. The v2 rebuild (`fetalguard/`, `scripts/v2/`,
+plan in [`docs/v2/PLAN.md`](docs/v2/PLAN.md)) works on raw CTG signals from three datasets: UCI
+(features, expert class), JNU-CTG (20,769 recordings, expert Normal / Abnormal) and CTU-UHB (552
+deliveries, umbilical pH outcome). Paper-style drafts of every step are in `docs/v2/paper/`.
+
+Headline numbers, stated with their weaknesses:
+
+- **CTU-UHB acidaemia (pH < 7.05)** is the only *outcome* task and the hardest. Its test set has only
+  8 acidaemic babies, so single test-set AUCs (0.84-0.95) were too optimistic. Scored on all 552
+  deliveries (40 acidaemic) the best saved models reach ROC-AUC 0.76-0.81 (SimCLR linear probe
+  0.81), repeated nested CV puts tuned feature models at 0.62-0.71, and a model that sees only
+  signal-quality columns already reaches 0.63. Most differences between models are not
+  statistically significant (DeLong). See
+  [`reports/v2/phase2/ctu_robustness_table.md`](reports/v2/phase2/ctu_robustness_table.md).
+- **JNU-CTG** Normal / Abnormal: raw-trace CNN ROC-AUC 0.898 vs 0.869 for features (n = 4,154 test).
+  This label is an expert reading of the trace, not an outcome.
+- **Detector** vs the FHRMA expert consensus: second only to the method trained on those records;
+  over-detection of decelerations is reduced by a cross-validated rule (`figo.DECEL_REFINED`).
+- Deep-model probabilities are poorly calibrated (ECE 0.30-0.39 on CTU-UHB) and must be recalibrated
+  before any alarm threshold is used.
+
+Tests run on every push (GitHub Actions: `pytest`, error lint, frontend build).
+
 ## Results (held-out test set, 423 records never used for training or tuning)
 
 | Model | Balancing (chosen by CV) | Accuracy | Macro-F1 | Pathological recall | Pathological precision | ROC-AUC |

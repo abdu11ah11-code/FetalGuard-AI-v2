@@ -146,3 +146,19 @@ def test_process_record_resamples_8hz():
     row, p = process_record(fhr, uc, fs_in=8.0)
     assert p.fs == 4.0 and len(p.fhr) == 20 * 60 * 4
     assert row["figo_baseline_bpm"] == pytest.approx(140, abs=2)
+
+
+def test_decel_merge_joins_split_deceleration():
+    import numpy as np
+    from fetalguard.features import figo
+    fs = 4
+    fhr = np.full(fs * 600, 140.0)
+    fhr[fs * 100:fs * 130] = 115.0   # 30 s dip
+    fhr[fs * 136:fs * 166] = 115.0   # second dip after a 6 s partial recovery
+    base = np.full_like(fhr, 140.0)
+    dec = lambda **k: [e for e in figo.detect_events(fhr, base, **k) if e.kind == "deceleration"]  # noqa: E731
+    assert len(dec()) == 2
+    merged = dec(decel_merge_s=15)
+    assert len(merged) == 1 and merged[0].duration_s > 60
+    assert dec(decel_amp=30) == []
+    assert len(dec(**figo.DECEL_REFINED)) == 1

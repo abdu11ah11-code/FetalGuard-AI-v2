@@ -83,6 +83,23 @@ def match(expert, method, overshoots=np.zeros((0, 2))):
     return {"n_expert": len(expert), "n_method": len(method) - neutral, "matched_expert": m_exp, "matched_method": m_meth}
 
 
+def match_one_to_one(expert, method):
+    """Strict matching: each expert and each method event is used at most once (greedy, largest overlap
+    first), with the same > 5 s overlap rule. A long merged event can then no longer match several expert
+    decelerations, which the FHRMA overlap rule allows."""
+    pairs = []
+    for i, e in enumerate(expert):
+        for j, m in enumerate(method):
+            if m[1] > e[0] + 5 / 60 and m[0] + 5 / 60 < e[1]:
+                pairs.append((min(e[1], m[1]) - max(e[0], m[0]), i, j))
+    used_e, used_m = set(), set()
+    for _, i, j in sorted(pairs, reverse=True):
+        if i not in used_e and j not in used_m:
+            used_e.add(i)
+            used_m.add(j)
+    return {"n_expert": len(expert), "n_method": len(method), "matched_expert": len(used_e), "matched_method": len(used_m)}
+
+
 def evaluate(ann, ana, fhr):
     n = min(len(fhr), len(ann["baseline"]), len(ana["baseline"]))
     valid = fhr[:n] > 0
@@ -97,6 +114,7 @@ def evaluate(ann, ana, fhr):
         e, m = ann[kind], ana[kind]
         e, m = e[~in_regions(e, nta)], m[~in_regions(m, nta)]
         res[kind] = match(e, m, ov)
+        res[kind + "_strict"] = match_one_to_one(e, m)
     return res
 
 
@@ -127,18 +145,23 @@ def main():
                          "baseline_rmsd_median": float(np.median([r["rmsd"] for r in rows])),
                          "baseline_over15_pct_median": float(np.median([r["over15_pct"] for r in rows])),
                          "madi_median_pct": float(np.nanmedian([r["madi"] for r in rows]) * 100),
-                         "accelerations": pooled(rows, "accelerations"), "decelerations": pooled(rows, "decelerations")}
+                         "accelerations": pooled(rows, "accelerations"), "decelerations": pooled(rows, "decelerations"),
+                         "accelerations_strict": pooled(rows, "accelerations_strict"),
+                         "decelerations_strict": pooled(rows, "decelerations_strict")}
     (OUT / "step5_fhrma.json").write_text(json.dumps(summary, indent=1))
     md = ["# Phase 2 step 5: detector vs FHRMA expert consensus (66 training records)", "",
           "Same evaluation code for every method. Baseline: per-record median of RMSD, % time > 15 bpm apart and MADI "
           "(lower is better). Events: pooled over records; match = overlap > 5 s at both ends (FHRMA rule).", "",
-          "| Method | Baseline RMSD (bpm) | Time > 15 bpm off (%) | MADI (%) | Accel. sens. | Accel. PPV | Accel. F1 | Decel. sens. | Decel. PPV | Decel. F1 |",
-          "|---|---|---|---|---|---|---|---|---|---|"]
+          "| Method | Baseline RMSD (bpm) | Time > 15 bpm off (%) | MADI (%) | Accel. sens. | Accel. PPV | Accel. F1 | Decel. sens. | Decel. PPV | Decel. F1 | Found decel. | Accel. F1 strict | Decel. F1 strict |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for name, s in summary.items():
         a, d = s["accelerations"], s["decelerations"]
         md.append(f"| {name} | {s['baseline_rmsd_median']:.2f} | {s['baseline_over15_pct_median']:.2f} | {s['madi_median_pct']:.2f} | "
-                  f"{a['sensitivity']:.3f} | {a['ppv']:.3f} | {a['f1']:.3f} | {d['sensitivity']:.3f} | {d['ppv']:.3f} | {d['f1']:.3f} |")
-    md += ["", f"Expert events: {summary['FetalGuard (ours)']['accelerations']['n_expert']} accelerations, "
+                  f"{a['sensitivity']:.3f} | {a['ppv']:.3f} | {a['f1']:.3f} | {d['sensitivity']:.3f} | {d['ppv']:.3f} | {d['f1']:.3f} | "
+                  f"{s['decelerations_strict']['n_method']} | {s['accelerations_strict']['f1']:.3f} | {s['decelerations_strict']['f1']:.3f} |")
+    md += ["", "Strict = one-to-one matching (each expert and each detected event used at most once); the FHRMA overlap "
+               "rule lets one long detected event match several expert events.",
+           "", f"Expert events: {summary['FetalGuard (ours)']['accelerations']['n_expert']} accelerations, "
                f"{summary['FetalGuard (ours)']['decelerations']['n_expert']} decelerations."]
     (OUT / "step5_table.md").write_text("\n".join(md), encoding="utf-8")
     print("\n".join(md))

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -70,8 +71,23 @@ def get_fhrma():
     from fetalguard.data import fhrma
     d = fhrma.FHRMA_DIR
     api = "https://api.github.com/repos/utsb-fmm/FHRMA/contents/FHRMAdataset/traindata"
-    with urllib.request.urlopen(urllib.request.Request(api, headers={"User-Agent": "fetalguard-ai-downloader"}), timeout=60) as r:
-        names = [x["name"] for x in _json.load(r)]
+    try:
+        with urllib.request.urlopen(urllib.request.Request(api, headers={"User-Agent": "fetalguard-ai-downloader"}), timeout=60) as r:
+            names = [x["name"] for x in _json.load(r)]
+    except urllib.error.HTTPError as e:  # API rate limit or blocked: sparse git clone instead
+        print(f"GitHub API refused ({e.code}); falling back to a sparse git clone")
+        import shutil
+        import subprocess
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            subprocess.run(["git", "clone", "-q", "--depth", "1", "--filter=blob:none", "--sparse",
+                            "https://github.com/utsb-fmm/FHRMA.git", tmp], check=True)
+            subprocess.run(["git", "-C", tmp, "sparse-checkout", "set", "FHRMAdataset/traindata",
+                            "FHRMAdataset/analyses"], check=True)
+            for sub in ("traindata", "analyses"):
+                shutil.copytree(Path(tmp) / "FHRMAdataset" / sub, d / sub, dirs_exist_ok=True)
+        print(f"FHRMA: {d}")
+        return
     files = [f"traindata/{n}" for n in names] + [f"analyses/{n}" for n in
              ("expertAnalyses.mat", "A_std.mat", "W_std.mat", "MD_std.mat", "WMFB_orig.mat")]
     for f in files:

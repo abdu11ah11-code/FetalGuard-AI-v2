@@ -1,7 +1,7 @@
 # FetalGuard AI v2: research-grade rebuild plan
 
 Owner: M Abdullah (UMT). Supervisor: Sir Tariq Mahmood.
-Status: Phase 1 complete (PR #5); Phase 2 waits for the Phase 1 decisions. This file is the single source of truth for scope, order and
+Status: Phase 1 complete (PR #5); Phase 2 steps 1-5 done plus a robustness pass; step 6 (ensemble) on hold. This file is the single source of truth for scope, order and
 decisions; every phase PR updates the "Status" and "Decisions" sections.
 
 ## 1. Goals
@@ -75,8 +75,21 @@ Paper-style report, README, architecture diagrams, model card, dataset cards, vi
 ## 5. Status
 | Phase | State | PR |
 |---|---|---|
-| 1 Data engineering | done, awaiting review | #5 |
-| 2-6 | not started | |
+| 1 Data engineering | done | #5 |
+| 2 Modelling | steps 1-5 done (classical, imbalance, deep, transfer, FHRMA detector check); robustness pass done (pooled and repeated nested CV on CTU-UHB, DeLong tests, calibration, quality ablation, CV-refined deceleration rule); step 6 ensemble on hold | branch `claude/v2-phase2-models` |
+| 3-6 | not started (parts of Phase 3 evaluation pulled forward by the robustness pass) | |
+
+### Known weaknesses and what was done about them
+| Weakness | Status |
+|---|---|
+| CTU-UHB test set has only 8 acidaemic deliveries | Pooled out-of-sample and 5 x 5-fold nested CV on all 552 (40 acidaemic): `reports/v2/phase2/ctu_robustness_table.md` |
+| Models ranked by single test-set AUCs | Paired DeLong tests (`fetalguard/stats.py`) |
+| Signal quality confounded with acidaemia | Quality-only model and AUC by quality grade in the same report |
+| No calibration for v2 models | Brier and ECE per model; deep models need recalibration before any threshold is used |
+| Detector over-detects decelerations | CV-chosen rule `figo.DECEL_REFINED` (opt-in): `reports/v2/phase2/detector_refine_table.md` |
+| UCI has no patient id | Cannot be fixed; exams grouped by source file |
+| JNU label is an expert reading, not outcome | Stated in every result; CTU-UHB is the only outcome dataset |
+| No automated checks | GitHub Actions: lint, tests, frontend build (`.github/workflows/ci.yml`) |
 
 ## 6. Open decisions
 Listed at the end of each phase report (`docs/v2/phase1_report.md`, ...).
