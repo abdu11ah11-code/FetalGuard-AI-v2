@@ -1,0 +1,212 @@
+{
+ "FetalGuard (ours)": {
+  "records": 66,
+  "baseline_rmsd_median": 5.355197698086831,
+  "baseline_over15_pct_median": 1.9012132321806576,
+  "madi_median_pct": 11.343095728390484,
+  "accelerations": {
+   "n_expert": 584,
+   "n_method": 790,
+   "matched_expert": 430,
+   "matched_method": 449,
+   "sensitivity": 0.7363013698630136,
+   "ppv": 0.5683544303797469,
+   "f1": 0.6415180855800477
+  },
+  "decelerations": {
+   "n_expert": 907,
+   "n_method": 1378,
+   "matched_expert": 783,
+   "matched_method": 848,
+   "sensitivity": 0.8632855567805954,
+   "ppv": 0.6153846153846154,
+   "f1": 0.7185546314883855
+  },
+  "accelerations_strict": {
+   "n_expert": 584,
+   "n_method": 841,
+   "matched_expert": 424,
+   "matched_method": 424,
+   "sensitivity": 0.726027397260274,
+   "ppv": 0.5041617122473246,
+   "f1": 0.5950877192982456
+  },
+  "decelerations_strict": {
+   "n_expert": 907,
+   "n_method": 1378,
+   "matched_expert": 776,
+   "matched_method": 776,
+   "sensitivity": 0.8555678059536935,
+   "ppv": 0.5631349782293179,
+   "f1": 0.6792122538293216
+  }
+ },
+ "WMFB (Boudet 2019, best published)": {
+  "records": 66,
+  "baseline_rmsd_median": 4.420917694806426,
+  "baseline_over15_pct_median": 1.0527050773992324,
+  "madi_median_pct": 6.49378168258149,
+  "accelerations": {
+   "n_expert": 584,
+   "n_method": 636,
+   "matched_expert": 414,
+   "matched_method": 410,
+   "sensitivity": 0.708904109589041,
+   "ppv": 0.6446540880503144,
+   "f1": 0.6752542049233804
+  },
+  "decelerations": {
+   "n_expert": 907,
+   "n_method": 1297,
+   "matched_expert": 803,
+   "matched_method": 827,
+   "sensitivity": 0.8853362734288864,
+   "ppv": 0.6376252891287587,
+   "f1": 0.7413355808839125
+  },
+  "accelerations_strict": {
+   "n_expert": 584,
+   "n_method": 677,
+   "matched_expert": 405,
+   "matched_method": 405,
+   "sensitivity": 0.6934931506849316,
+   "ppv": 0.5982274741506647,
+   "f1": 0.6423473433782712
+  },
+  "decelerations_strict": {
+   "n_expert": 907,
+   "n_method": 1297,
+   "matched_expert": 790,
+   "matched_method": 790,
+   "sensitivity": 0.8710033076074972,
+   "ppv": 0.6090979182729376,
+   "f1": 0.7168784029038113
+  }
+ },
+ "Ayres-de-Campos (SisPorto)": {
+  "records": 66,
+  "baseline_rmsd_median": 8.228605770920648,
+  "baseline_over15_pct_median": 7.982375124112437,
+  "madi_median_pct": 15.162533245745713,
+  "accelerations": {
+   "n_expert": 584,
+   "n_method": 981,
+   "matched_expert": 449,
+   "matched_method": 437,
+   "sensitivity": 0.7688356164383562,
+   "ppv": 0.4454638124362895,
+   "f1": 0.5640922439580438
+  },
+  "decelerations": {
+   "n_expert": 907,
+   "n_method": 1545,
+   "matched_expert": 797,
+   "matched_method": 794,
+   "sensitivity": 0.8787210584343991,
+   "ppv": 0.513915857605178,
+   "f1": 0.6485375780864484
+  },
+  "accelerations_strict": {
+   "n_expert": 584,
+   "n_method": 1034,
+   "matched_expert": 434,
+   "matched_method": 434,
+   "sensitivity": 0.7431506849315068,
+   "ppv": 0.4197292069632495,
+   "f1": 0.5364647713226205
+  },
+  "decelerations_strict": {
+   "n_expert": 907,
+   "n_method": 1545,
+   "matched_expert": 757,
+   "matched_method": 757,
+   "sensitivity": 0.834619625137817,
+   "ppv": 0.4899676375404531,
+   "f1": 0.6174551386623165
+  }
+ },
+ "Wrobel": {
+  "records": 66,
+  "baseline_rmsd_median": 8.054554298940694,
+  "baseline_over15_pct_median": 4.076408088065795,
+  "madi_median_pct": 12.004680364590223,
+  "accelerations": {
+   "n_expert": 584,
+   "n_method": 891,
+   "matched_expert": 454,
+   "matched_method": 447,
+   "sensitivity": 0.7773972602739726,
+   "ppv": 0.5016835016835017,
+   "f1": 0.6098244791619714
+  },
+  "decelerations": {
+   "n_expert": 907,
+   "n_method": 1785,
+   "matched_expert": 842,
+   "matched_method": 874,
+   "sensitivity": 0.9283351708930541,
+   "ppv": 0.4896358543417367,
+   "f1": 0.6411219643087388
+  },
+  "accelerations_strict": {
+   "n_expert": 584,
+   "n_method": 945,
+   "matched_expert": 444,
+   "matched_method": 444,
+   "sensitivity": 0.7602739726027398,
+   "ppv": 0.46984126984126984,
+   "f1": 0.5807717462393721
+  },
+  "decelerations_strict": {
+   "n_expert": 907,
+   "n_method": 1785,
+   "matched_expert": 818,
+   "matched_method": 818,
+   "sensitivity": 0.9018743109151047,
+   "ppv": 0.45826330532212883,
+   "f1": 0.6077265973254086
+  }
+ },
+ "Maeda": {
+  "records": 66,
+  "baseline_rmsd_median": 7.380972894390321,
+  "baseline_over15_pct_median": 6.669351197530975,
+  "madi_median_pct": 15.688657264620831,
+  "accelerations": {
+   "n_expert": 584,
+   "n_method": 1077,
+   "matched_expert": 455,
+   "matched_method": 461,
+   "sensitivity": 0.7791095890410958,
+   "ppv": 0.42804085422469823,
+   "f1": 0.5525255545209211
+  },
+  "decelerations": {
+   "n_expert": 907,
+   "n_method": 1616,
+   "matched_expert": 800,
+   "matched_method": 815,
+   "sensitivity": 0.8820286659316428,
+   "ppv": 0.5043316831683168,
+   "f1": 0.6417307044027943
+  },
+  "accelerations_strict": {
+   "n_expert": 584,
+   "n_method": 1128,
+   "matched_expert": 450,
+   "matched_method": 450,
+   "sensitivity": 0.7705479452054794,
+   "ppv": 0.39893617021276595,
+   "f1": 0.5257009345794392
+  },
+  "decelerations_strict": {
+   "n_expert": 907,
+   "n_method": 1616,
+   "matched_expert": 777,
+   "matched_method": 777,
+   "sensitivity": 0.856670341786108,
+   "ppv": 0.4808168316831683,
+   "f1": 0.6159334126040428
+  }
+ }
+}

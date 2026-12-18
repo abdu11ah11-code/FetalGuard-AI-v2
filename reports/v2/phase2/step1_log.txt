@@ -1,0 +1,38 @@
+== uci
+  uci  LogReg             CV 0.843  test balanced_accuracy 0.859 [0.688, 0.933]  (26s)
+  uci  SVM                CV 0.865  test balanced_accuracy 0.858 [0.703, 0.931]  (35s)
+  uci  RandomForest       CV 0.851  test balanced_accuracy 0.907 [0.840, 0.958]  (278s)
+  uci  XGBoost            CV 0.882  test balanced_accuracy 0.908 [0.855, 0.964]  (76s)
+  uci  LightGBM           CV 0.888  test balanced_accuracy 0.939 [0.883, 0.975]  (36s)
+== ctu
+  ctu  LogReg             CV 0.644  test roc_auc 0.658 [0.414, 0.883]  (18s)
+  ctu  SVM                CV 0.724  test roc_auc 0.638 [0.404, 0.834]  (16s)
+  ctu  RandomForest       CV 0.704  test roc_auc 0.851 [0.759, 0.926]  (293s)
+  ctu  XGBoost            CV 0.738  test roc_auc 0.850 [0.707, 0.952]  (41s)
+  ctu  LightGBM           CV 0.728  test roc_auc 0.850 [0.711, 0.944]  (23s)
+  ctu  LightGBM+quality   CV 0.746  test roc_auc 0.808 [0.705, 0.906]  (28s)
+== jnu
+  jnu  LogReg             CV 0.866  test roc_auc 0.869 [0.858, 0.880]  (35s)
+  jnu  SVM                CV 0.862  test roc_auc 0.870 [0.859, 0.880]  (105s)
+  jnu  RandomForest       CV 0.858  test roc_auc 0.858 [0.847, 0.870]  (896s)
+  jnu  XGBoost            CV 0.865  test roc_auc 0.864 [0.853, 0.876]  (129s)
+  jnu  LightGBM           CV 0.866  test roc_auc 0.866 [0.855, 0.877]  (126s)
+  jnu  LightGBM+quality   CV 0.871  test roc_auc 0.872 [0.861, 0.883]  (149s)
+   dataset             model  cv_objective    balanced_accuracy             macro_f1             accuracy  recall_pathological       recall_suspect          roc_auc_ovr              roc_auc               pr_auc          sensitivity          specificity        sens_at_15fpr                   f1
+0      uci            LogReg         0.843  0.859 [0.688-0.933]  0.794 [0.609-0.886]  0.882 [0.826-0.935]  0.743 [0.222-0.945]  0.949 [0.868-1.000]  0.964 [0.926-0.986]                  NaN                  NaN                  NaN                  NaN                  NaN                  NaN
+1      uci               SVM         0.865  0.858 [0.703-0.931]  0.786 [0.617-0.880]  0.873 [0.815-0.925]  0.800 [0.333-0.983]  0.898 [0.778-0.983]  0.968 [0.941-0.986]                  NaN                  NaN                  NaN                  NaN                  NaN                  NaN
+2      uci      RandomForest         0.851  0.907 [0.840-0.958]  0.817 [0.650-0.940]  0.885 [0.787-0.962]  0.914 [0.750-1.000]  0.932 [0.818-1.000]  0.977 [0.950-0.995]                  NaN                  NaN                  NaN                  NaN                  NaN                  NaN
+3      uci           XGBoost         0.882  0.908 [0.855-0.964]  0.878 [0.772-0.943]  0.927 [0.889-0.965]  0.857 [0.750-1.000]  0.932 [0.821-1.000]  0.987 [0.972-0.998]                  NaN                  NaN                  NaN                  NaN                  NaN                  NaN
+4      uci          LightGBM         0.888  0.939 [0.883-0.975]  0.910 [0.847-0.955]  0.939 [0.898-0.971]  0.914 [0.750-1.000]  0.966 [0.891-1.000]  0.992 [0.979-0.998]                  NaN                  NaN                  NaN                  NaN                  NaN                  NaN
+5      ctu            LogReg         0.644  0.663 [0.475-0.852]                  NaN                  NaN                  NaN                  NaN                  NaN  0.658 [0.414-0.883]  0.199 [0.051-0.498]  0.500 [0.125-0.875]  0.825 [0.755-0.896]  0.306 [0.000-0.800]                  NaN
+6      ctu               SVM         0.724  0.615 [0.485-0.776]                  NaN                  NaN                  NaN                  NaN                  NaN  0.638 [0.404-0.834]  0.205 [0.043-0.496]  0.250 [0.000-0.571]  0.981 [0.950-1.000]  0.250 [0.000-0.572]                  NaN
+7      ctu      RandomForest         0.704  0.615 [0.485-0.776]                  NaN                  NaN                  NaN                  NaN                  NaN  0.851 [0.759-0.926]  0.286 [0.100-0.587]  0.250 [0.000-0.571]  0.981 [0.950-1.000]  0.500 [0.000-0.917]                  NaN
+8      ctu           XGBoost         0.738  0.644 [0.452-0.824]                  NaN                  NaN                  NaN                  NaN                  NaN  0.850 [0.707-0.952]  0.275 [0.112-0.566]  0.375 [0.000-0.750]  0.913 [0.857-0.962]  0.875 [0.166-1.000]                  NaN
+9      ctu          LightGBM         0.728  0.576 [0.439-0.738]                  NaN                  NaN                  NaN                  NaN                  NaN  0.850 [0.711-0.944]  0.284 [0.107-0.564]  0.250 [0.000-0.571]  0.903 [0.840-0.953]  0.625 [0.143-1.000]                  NaN
+10     ctu  LightGBM+quality         0.746  0.485 [0.467-0.500]                  NaN                  NaN                  NaN                  NaN                  NaN  0.808 [0.705-0.906]  0.202 [0.089-0.441]  0.000 [0.000-0.000]  0.971 [0.934-1.000]  0.375 [0.000-0.846]                  NaN
+11     jnu            LogReg         0.866  0.789 [0.776-0.800]                  NaN                  NaN                  NaN                  NaN                  NaN  0.869 [0.858-0.880]  0.897 [0.887-0.908]  0.729 [0.710-0.747]  0.848 [0.832-0.865]                  NaN  0.784 [0.770-0.798]
+12     jnu               SVM         0.862  0.785 [0.773-0.797]                  NaN                  NaN                  NaN                  NaN                  NaN  0.870 [0.859-0.880]  0.897 [0.886-0.908]  0.710 [0.692-0.730]  0.860 [0.844-0.876]                  NaN  0.776 [0.761-0.791]
+13     jnu      RandomForest         0.858  0.776 [0.762-0.789]                  NaN                  NaN                  NaN                  NaN                  NaN  0.858 [0.847-0.870]  0.886 [0.875-0.897]  0.748 [0.729-0.768]  0.803 [0.784-0.821]                  NaN  0.780 [0.766-0.795]
+14     jnu           XGBoost         0.865  0.783 [0.769-0.795]                  NaN                  NaN                  NaN                  NaN                  NaN  0.864 [0.853-0.876]  0.893 [0.882-0.904]  0.740 [0.721-0.759]  0.825 [0.808-0.842]                  NaN  0.783 [0.768-0.797]
+15     jnu          LightGBM         0.866  0.782 [0.768-0.794]                  NaN                  NaN                  NaN                  NaN                  NaN  0.866 [0.855-0.877]  0.894 [0.883-0.905]  0.743 [0.725-0.761]  0.820 [0.803-0.839]                  NaN  0.783 [0.768-0.797]
+16     jnu  LightGBM+quality         0.871  0.786 [0.773-0.799]                  NaN                  NaN                  NaN                  NaN                  NaN  0.872 [0.861-0.883]  0.897 [0.886-0.908]  0.751 [0.733-0.770]  0.822 [0.803-0.839]                  NaN  0.789 [0.774-0.802]

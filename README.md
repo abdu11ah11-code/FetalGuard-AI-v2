@@ -9,6 +9,56 @@ with SQLite history, and a React dashboard.
 > **Research prototype, not a medical device.** Predictions show resemblance to expert-labelled CTG
 > records, not confirmed clinical outcomes, and must not be used for diagnosis.
 
+## v2 research pipeline (in progress)
+
+The v1 dashboard below is a single-dataset demo. The v2 rebuild (`fetalguard/`, `scripts/v2/`,
+plan in [`docs/v2/PLAN.md`](docs/v2/PLAN.md)) works on raw CTG signals from three datasets: UCI
+(features, expert class), JNU-CTG (20,769 recordings, expert Normal / Abnormal) and CTU-UHB (552
+deliveries, umbilical pH outcome). Paper-style drafts of every step are in `docs/v2/paper/`.
+
+Headline numbers, stated with their weaknesses:
+
+- **CTU-UHB acidaemia (pH < 7.05)** is the only *outcome* task and the hardest. Its test set has only
+  8 acidaemic babies, so single test-set AUCs (0.84-0.95) were too optimistic. Scored on all 552
+  deliveries (40 acidaemic) the best saved models reach ROC-AUC 0.76-0.81 (SimCLR linear probe
+  0.81), repeated nested CV puts tuned feature models at 0.62-0.71, and a model that sees only
+  signal-quality columns already reaches 0.63. Most differences between models are not
+  statistically significant (DeLong). See
+  [`reports/v2/phase2/ctu_robustness_table.md`](reports/v2/phase2/ctu_robustness_table.md).
+- **Step 6 ensemble (CTU-UHB):** averaging the SimCLR probe, the Transformer and XGBoost gives pooled
+  AUC 0.829 (0.76-0.90), the only model significantly better than XGBoost on features (DeLong
+  p = 0.01). Its members were chosen on development data, which is part of the pooled set, so treat
+  it as slightly optimistic. See [`reports/v2/phase2/final_results.md`](reports/v2/phase2/final_results.md).
+- **UCI** 3-class with exam-grouped splits: LightGBM balanced accuracy 0.939, accuracy 0.939,
+  Pathological recall 0.914 (32 of 35). v1's 96.5 % used row-level splits that leaked segments of the
+  same exam.
+- **JNU-CTG** Normal / Abnormal: raw-trace CNN ROC-AUC 0.898 vs 0.869 for features (n = 4,154 test).
+  This label is an expert reading of the trace, not an outcome.
+- **Detector** vs the FHRMA expert consensus: second only to the method trained on those records.
+  A cross-validated rule (`figo.DECEL_REFINED`) brings the deceleration count close to the experts',
+  but rebuilding the CTU-UHB features with it did not change acidaemia AUC, so FIGO definitions stay.
+- Raw deep-model probabilities overstate risk (ECE 0.30-0.39 on CTU-UHB). Platt scaling fitted on
+  development folds brings this to 0.01-0.04; use the recalibrated scores for any alarm threshold.
+
+Tests run on every push (GitHub Actions: `pytest`, error lint, frontend build).
+
+
+### Running Phase 2 (models)
+
+```
+pip install -r requirements.txt            # GPU torch: pip install torch --index-url https://download.pytorch.org/whl/cu130
+python scripts/v2/download_data.py all     # UCI, CTU-UHB, JNU-CTG, FHRMA into data/external/ (git-ignored)
+python scripts/v2/phase1_build.py          # feature tables and grouped splits
+python scripts/v2/phase2_step1_classical.py && python scripts/v2/phase2_results_table.py   # 5 classical models (~45 min CPU)
+python scripts/v2/phase2_step2_imbalance.py                     # class weights vs SMOTE vs focal loss (~10 min)
+python scripts/v2/phase2_step3_deep.py                          # CNN1D, CNN-LSTM, Transformer, multimodal CNN (~45 min GPU)
+python scripts/v2/phase2_step4_transfer.py                      # JNU pre-training -> CTU-UHB (~15 min GPU)
+python scripts/v2/phase2_step5_fhrma.py                         # detector vs FHRMA expert consensus (~20 s)
+python scripts/v2/phase2_recalibration.py                       # Platt / isotonic recalibration
+python scripts/v2/phase2_step6_ensemble.py                      # ensembles + final table (< 1 min)
+```
+Final Phase 2 table: [`reports/v2/phase2/final_results.md`](reports/v2/phase2/final_results.md).
+
 ## Results (held-out test set, 423 records never used for training or tuning)
 
 | Model | Balancing (chosen by CV) | Accuracy | Macro-F1 | Pathological recall | Pathological precision | ROC-AUC |
