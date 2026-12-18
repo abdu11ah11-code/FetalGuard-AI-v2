@@ -9,6 +9,11 @@ with SQLite history, and a React dashboard.
 > **Research prototype, not a medical device.** Predictions show resemblance to expert-labelled CTG
 > records, not confirmed clinical outcomes, and must not be used for diagnosis.
 
+## v2 web demo
+
+A polished, static research demo of the Phase 2 models lives in [`web/`](web/README.md) and deploys free to GitHub Pages:
+**https://abdu11ah11-code.github.io/FetalGuard-AI-v2/** (try the UCI model in the browser, explore CTU-UHB birth outcomes, compare all models).
+
 ## v2 research pipeline (in progress)
 
 The v1 dashboard below is a single-dataset demo. The v2 rebuild (`fetalguard/`, `scripts/v2/`,

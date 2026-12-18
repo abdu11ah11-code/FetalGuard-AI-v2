@@ -1,0 +1,75 @@
+@import "tailwindcss";
+@import "@fontsource-variable/public-sans";
+@import "@fontsource-variable/fraunces";
+
+/*
+  FetalGuard AI v2: warm chart-paper palette.
+  Paper and ink come from printed CTG strips; the coral accent is the trace pen.
+  Class colours are reserved for Normal / Suspect / Pathological and always come with a word.
+*/
+@theme {
+  --font-sans: "Public Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces Variable", ui-serif, Georgia, serif;
+
+  --color-paper: #fbf7f1;
+  --color-card: #ffffff;
+  --color-ink: #1d2433;
+  --color-ink-2: #3c4558;
+  --color-muted: #5f6878;
+  --color-faint: #8b93a1;
+  --color-rule: #e7dfd3;
+  --color-hair: #f1ebe2;
+  --color-grid: #f3d9d4;
+  --color-grid-strong: #eab8ae;
+
+  --color-pen: #c8483b;
+  --color-pen-dark: #9f3428;
+  --color-pen-soft: #fbe7e3;
+  --color-night: #18202e;
+
+  --color-normal: #2f8f5b;
+  --color-normal-bg: #e5f3ea;
+  --color-suspect: #b7791f;
+  --color-suspect-bg: #fbf0d9;
+  --color-path: #c0392b;
+  --color-path-bg: #fbe4e1;
+  --color-info: #33658a;
+  --color-info-bg: #e4edf4;
+}
+
+@layer base {
+  html { background: var(--color-paper); color: var(--color-ink); -webkit-font-smoothing: antialiased; }
+  body { font-size: 16px; line-height: 1.55; }
+  h1, h2, h3 { text-wrap: balance; }
+  :focus-visible { outline: 3px solid var(--color-pen); outline-offset: 2px; border-radius: 6px; }
+  ::selection { background: var(--color-pen-soft); }
+}
+
+@layer components {
+  .tnum { font-variant-numeric: tabular-nums; }
+  .card { background: var(--color-card); border: 1px solid var(--color-rule); border-radius: 18px; }
+  .eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: var(--color-muted); }
+  .display { font-family: var(--font-display); font-optical-sizing: auto; letter-spacing: -0.02em; }
+  .btn { display: inline-flex; align-items: center; gap: .5rem; border-radius: 999px; padding: .6rem 1.1rem; font-weight: 700; font-size: 15px; transition: background .15s, color .15s, border-color .15s; }
+  .btn-primary { background: var(--color-ink); color: white; }
+  .btn-primary:hover { background: var(--color-pen-dark); }
+  .btn-ghost { border: 1px solid var(--color-rule); background: white; color: var(--color-ink); }
+  .btn-ghost:hover { border-color: var(--color-ink); }
+  .chip { display: inline-flex; align-items: center; gap: .35rem; border-radius: 999px; padding: .15rem .6rem; font-size: 13px; font-weight: 700; }
+  /* CTG chart paper: 1 cm = 1 minute grid, heavier every 5th line */
+  .ctg-paper {
+    background-color: #fffdfb;
+    background-image:
+      linear-gradient(var(--color-grid-strong) 1px, transparent 1px),
+      linear-gradient(90deg, var(--color-grid-strong) 1px, transparent 1px),
+      linear-gradient(var(--color-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+    background-size: 60px 60px, 60px 60px, 12px 12px, 12px 12px;
+  }
+  input[type=range] { accent-color: var(--color-pen); }
+}
+
+@keyframes draw { from { stroke-dashoffset: var(--len); } to { stroke-dashoffset: 0; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.fade-up { animation: fadeUp .5s ease both; }
+@media (prefers-reduced-motion: reduce) { .fade-up { animation: none; } }
