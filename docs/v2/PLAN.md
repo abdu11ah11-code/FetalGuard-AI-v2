@@ -1,6 +1,6 @@
 # FetalGuard AI v2: research-grade rebuild plan
 
-Owner: M Abdullah (UMT). Supervisor: Sir Tariq Mahmood.
+Owner: M Abdullah (UMT). Submitted to: Noreen Ashraf.
 Status: Phases 1 to 3 done; parts of Phases 4 to 6 done (see Status below). This file is the single source of truth for scope, order and
 decisions; every phase PR updates the "Status" and "Decisions" sections.
 
