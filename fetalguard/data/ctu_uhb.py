@@ -24,6 +24,7 @@ from ..paths import CTU_DIR
 ZIP_URL = ("https://physionet.org/static/published-projects/ctu-uhb-ctgdb/"
            "ctu-uhb-intrapartum-cardiotocography-database-1.0.0.zip")
 ZIP_BYTES = 40_114_482
+S3_URL = "https://physionet-open.s3.amazonaws.com/ctu-uhb-ctgdb/1.0.0/"  # same files, official open-data mirror
 FS = 4.0
 
 # header comment keys -> column names
