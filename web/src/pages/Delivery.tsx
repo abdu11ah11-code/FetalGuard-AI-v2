@@ -45,7 +45,7 @@ export default function Delivery() {
           <Big n={`${stats.pos - stats.tp}`} label="babies with acidaemia missed" tone="text-path" />
           <Big n={`${stats.fp}`} label={`false alarms among ${stats.neg} healthy babies`} tone="text-suspect" />
         </div>
-        <p className="mt-4 text-sm text-muted">This trade-off is the honest picture. Catching more sick babies always means more false alarms. Ranking quality: ROC-AUC 0.83 (95% range 0.76 to 0.90).</p>
+        <p className="mt-4 text-sm text-muted">This trade-off is the honest picture. Catching more sick babies always means more false alarms. Ranking quality: ROC-AUC 0.83 (95% range 0.76 to 0.90) as built, 0.80 with stricter model selection, and 0.76 when only births with the same route of delivery are compared, because the model partly recognises Caesareans.</p>
       </div>
 
       <div className="mt-8 grid lg:grid-cols-[320px_1fr] gap-6 items-start">

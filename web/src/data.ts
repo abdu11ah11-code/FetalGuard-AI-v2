@@ -31,19 +31,21 @@ export interface UciData { features: string[]; ranges: Record<string, Range>; re
 type Node = number | [number, number, number, Node, Node]
 export interface UciModel { features: string[]; classes: string[]; num_class: number; trees: Node[] }
 
+/** Value of the leaf a record falls into. */
+function leaf(tree: Node, x: number[]): number {
+  let n = tree
+  while (typeof n !== 'number') {
+    const v = x[n[0]]
+    n = (Number.isNaN(v) ? n[2] === 1 : v <= n[1]) ? n[3] : n[4]
+  }
+  return n
+}
+
 /** Score one record with the exported LightGBM trees: raw score per class, then softmax. */
 export function predict(model: UciModel, x: number[]): number[] {
   const k = model.num_class
   const raw = new Array(k).fill(0)
-  model.trees.forEach((tree, i) => {
-    let n: Node = tree
-    while (typeof n !== 'number') {
-      const v = x[n[0]]
-      const left = Number.isNaN(v) ? n[2] === 1 : v <= n[1]
-      n = left ? n[3] : n[4]
-    }
-    raw[i % k] += n
-  })
+  model.trees.forEach((tree, i) => { raw[i % k] += leaf(tree, x) })
   const m = Math.max(...raw)
   const e = raw.map((r) => Math.exp(r - m))
   const s = e.reduce((a, b) => a + b, 0)
@@ -106,3 +108,19 @@ export function fmt(v: number | null | undefined, d = 1) {
   return (Math.round(v * 10 ** d) / 10 ** d).toString()
 }
 export const shortName = (m: string) => m.startsWith('Ensemble: stacking') ? 'Stacked ensemble' : m.startsWith('Ensemble') ? 'Top-3 ensemble' : m
+
+// ---------------------------------------------------------------- raw traces
+export interface TraceExample { id: string; y: number; ph: number; apgar5: number; weeks: number; route: string; rank: number; focus: number[] }
+export interface TraceModel {
+  features: string[]; trees: Node[]; reference_scores: number[]; acidaemia_by_fifth: [number, number][]
+  auc: [number, number, number]; same_route_auc: [number, number, number]
+}
+/** LightGBM score of one recording, as its rank (0 to 1) among the cross-validated scores of the 552 births. */
+export function traceScore(m: TraceModel, f: Record<string, number>): number {
+  const x = m.features.map((k) => f[k] ?? NaN)
+  const raw = m.trees.reduce((s: number, t) => s + leaf(t, x), 0)
+  const p = 1 / (1 + Math.exp(-raw)), q = m.reference_scores
+  if (p <= q[0]) return 0
+  const i = q.findIndex((v) => v >= p)
+  return i < 0 ? 1 : (i - 1 + (p - q[i - 1]) / Math.max(q[i] - q[i - 1], 1e-12)) / (q.length - 1)
+}

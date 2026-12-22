@@ -2,6 +2,7 @@ import { HashRouter, NavLink, Route, Routes, useLocation } from 'react-router-do
 import { useEffect } from 'react'
 import Home from './pages/Home'
 import Try from './pages/Try'
+import Read from './pages/Read'
 import Delivery from './pages/Delivery'
 import Results from './pages/Results'
 import About from './pages/About'
@@ -10,6 +11,7 @@ import { HeartMark } from './components/ui'
 const NAV = [
   { to: '/', label: 'Home' },
   { to: '/try', label: 'Try the model' },
+  { to: '/read', label: 'Read a trace' },
   { to: '/delivery', label: 'Birth outcomes' },
   { to: '/results', label: 'Results' },
   { to: '/about', label: 'How it works' },
@@ -52,6 +54,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/try" element={<Try />} />
+          <Route path="/read" element={<Read />} />
           <Route path="/delivery" element={<Delivery />} />
           <Route path="/results" element={<Results />} />
           <Route path="/about" element={<About />} />
