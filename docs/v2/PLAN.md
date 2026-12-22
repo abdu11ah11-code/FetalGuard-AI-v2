@@ -1,7 +1,7 @@
 # FetalGuard AI v2: research-grade rebuild plan
 
 Owner: M Abdullah (UMT). Supervisor: Sir Tariq Mahmood.
-Status: Phase 1 complete (PR #5); Phase 2 steps 1-5 done plus a robustness pass; step 6 (ensemble) on hold. This file is the single source of truth for scope, order and
+Status: Phases 1 to 3 done; parts of Phases 4 to 6 done (see Status below). This file is the single source of truth for scope, order and
 decisions; every phase PR updates the "Status" and "Decisions" sections.
 
 ## 1. Goals
@@ -77,7 +77,10 @@ Paper-style report, README, architecture diagrams, model card, dataset cards, vi
 |---|---|---|
 | 1 Data engineering | done | #5 |
 | 2 Modelling | steps 1-5 done (classical, imbalance, deep, transfer, FHRMA detector check); robustness pass done (pooled and repeated nested CV on CTU-UHB, DeLong tests, calibration, quality ablation, CV-refined deceleration rule); step 6 ensembles and final comparison done (`reports/v2/phase2/final_results.md`) | branch `claude/v2-phase2-models` (Phase 2 PR) |
-| 3-6 | not started (parts of Phase 3 evaluation pulled forward by the robustness pass) | |
+| 3 Evaluation | done: selection-free ensemble, Holm adjustment, FIGO comparison, conformal sets, subgroups, cross-dataset test (`reports/v2/phase3/evaluation.md`); route-of-delivery shortcut found and removed by a new window (`reports/v2/phase3/shortcut.md`). Not done: MC dropout | Phase 3 PR |
+| 4 Explainability | occlusion maps of the retrained Transformer mapped to time, shown in the web demo. Not done: SHAP for v2 models | Phase 3 PR |
+| 5 System | web demo reads raw recordings and CSV files in the browser, with quality warning and refusal. Not done: server, accounts, database | Phase 3 PR |
+| 6 Documentation | IEEE paper, slides, viva notes | Phase 3 PR |
 
 ### Known weaknesses and what was done about them
 | Weakness | Status |
@@ -87,6 +90,9 @@ Paper-style report, README, architecture diagrams, model card, dataset cards, vi
 | Signal quality confounded with acidaemia | Quality-only model and AUC by quality grade in the same report |
 | No calibration for v2 models | Brier and ECE per model; Platt / isotonic recalibration fitted on development folds (`recalibration_table.md`): CTU-UHB network ECE 0.30-0.39 → 0.01-0.04 |
 | Detector over-detects decelerations | CV-chosen rule `figo.DECEL_REFINED` cuts the count to near the experts' (`detector_refine_table.md`); CTU-UHB features rebuilt with it give no AUC change and a worse FIGO rule class (`refined_features_table.md`), so FIGO definitions stay the default |
+| Ensemble members were chosen on births that were then scored | Members re-chosen per scored part: AUC 0.829 falls to 0.799, p against XGBoost 0.18 |
+| CTU-UHB models recognise Caesareans by the empty end of the file | Same-route AUC reported; window now ends when monitoring stopped (`fetalguard/shortcut.py`) |
+| SimCLR probe not retrained on the new window | Open: encoder weights were not kept; needs the JNU-CTG download and about 15 min of GPU time |
 | UCI has no patient id | Cannot be fixed; exams grouped by source file |
 | JNU label is an expert reading, not outcome | Stated in every result; CTU-UHB is the only outcome dataset |
 | No automated checks | GitHub Actions: lint, tests, frontend build (`.github/workflows/ci.yml`) |

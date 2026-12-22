@@ -1,0 +1,16 @@
+<section id="problem">
+<h2>Three public datasets ask two different questions</h2>
+<table class="roomy" style="margin-top:56px">
+<tr><th style="width:300px"></th><th>UCI Cardiotocography</th><th>JNU-CTG</th><th>CTU-UHB</th></tr>
+<tr><td><b>Question</b></td><td>What would an expert say?</td><td>What would an expert say?</td><td class="win">Was the baby short of oxygen?</td></tr>
+<tr><td><b>Size</b></td><td>2,126 segments of 352 exams</td><td>20,769 recordings</td><td>552 births</td></tr>
+<tr><td><b>Input</b></td><td>21 ready-made features</td><td>Raw heart rate and contractions</td><td>Raw heart rate and contractions</td></tr>
+<tr><td><b>Target</b></td><td>Normal, Suspect, Pathological</td><td>Normal, Abnormal</td><td>Cord blood pH below 7.05</td></tr>
+<tr><td><b>Rarest class</b></td><td>176 segments</td><td>9,598 recordings</td><td>40 babies</td></tr>
+</table>
+<div style="display:flex;gap:64px;margin-top:72px">
+<div style="flex:1"><h3>Segments of one exam stay together</h3><p>Splitting UCI by row lifts macro-F1 from 0.858 to 0.922, only because the test set holds pieces of exams seen in training.</p></div>
+<div style="flex:1"><h3>Expert opinion is not outcome</h3><p>In JNU-CTG, asphyxia is as common in recordings labelled Normal (0.75%) as in those labelled Abnormal (0.74%).</p></div>
+</div>
+<aside>Speaker 1. We used three datasets. UCI and JNU have expert labels. CTU-UHB is the only one with a measured outcome, the acidity of the baby's cord blood. All splits are grouped: segments of one exam never appear in both training and test data. Splitting by row gives a better score, but it is a leak. Our own first version had this mistake.</aside>
+</section>
