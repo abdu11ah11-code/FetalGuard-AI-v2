@@ -1,5 +1,9 @@
 # IV-G. Ensembles and final Phase 2 comparison (draft, Phase 2 step 6)
 
+> **Corrected in Phase 3.** The ensemble's lead over XGBoost on CTU-UHB (p = 0.007) does not hold when its members are
+> chosen without the scored births (AUC 0.799, p = 0.18). Part of every CTU-UHB score comes from recognising Caesarean
+> births. The final text is in `docs/v2/paper/final/`; see also `reports/v2/phase3/`.
+
 Full table: `reports/v2/phase2/final_results.md`. Graph: `reports/v2/phase2/final_comparison.png`.
 Regenerate with `python scripts/v2/phase2_step6_ensemble.py` (under a minute, using the saved
 predictions of steps 1-4).

@@ -1,0 +1,21 @@
+<section id="compare">
+<h2>The best algorithm depends on the data</h2>
+<table style="margin-top:40px">
+<tr><th style="width:640px">Algorithm</th><th>UCI: balanced accuracy</th><th>JNU-CTG: ROC-AUC</th><th>CTU-UHB: ROC-AUC</th></tr>
+<tr><td>Logistic regression</td><td>0.859</td><td>0.869</td><td>0.635</td></tr>
+<tr><td>SVM (RBF)</td><td>0.858</td><td>0.870</td><td>0.695</td></tr>
+<tr><td>Random forest</td><td>0.907</td><td>0.858</td><td>0.731</td></tr>
+<tr><td>XGBoost</td><td>0.908</td><td>0.864</td><td>0.753</td></tr>
+<tr><td>LightGBM</td><td class="win">0.939</td><td>0.866</td><td>0.751</td></tr>
+<tr><td>1D CNN on raw signal</td><td></td><td class="win">0.898</td><td>0.674</td></tr>
+<tr><td>Transformer on raw signal</td><td></td><td>0.879</td><td>0.767</td></tr>
+<tr><td>Pre-trained CNN (SimCLR), linear probe</td><td></td><td></td><td class="win">0.810</td></tr>
+</table>
+<div style="display:flex;gap:56px;margin-top:44px">
+<div style="flex:1"><h3>Boosted trees win on features</h3><p style="font-size:28px">LightGBM finds 32 of 35 Pathological segments.</p></div>
+<div style="flex:1"><h3>Networks win on 16,615 raw signals</h3><p style="font-size:28px">They see the shape of each dip in the heart rate.</p></div>
+<div style="flex:1"><h3>Little data needs pre-training</h3><p style="font-size:28px">But no lead over XGBoost is proven here.</p></div>
+</div>
+<p class="small" style="margin-top:26px">Within each column, all models are scored on the same cases. Blank: not possible (UCI has no raw signals) or not run.</p>
+<aside>Speaker 2. Each column uses the same cases for all models. On UCI, LightGBM is best, with balanced accuracy 0.939. On JNU-CTG, the feature models are all about 0.87 and a network on the raw signal reaches 0.898. On CTU-UHB, with only 40 sick babies, a network that was first trained without labels on JNU data does best. Its lead over XGBoost is not significant, p is 0.14.</aside>
+</section>

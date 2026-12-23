@@ -55,9 +55,39 @@ def get_uci():
 
 
 def get_ctu():
-    _fetch(ctu_uhb.ZIP_URL, CTU_DIR / "ctu-uhb.zip", ctu_uhb.ZIP_BYTES)
-    ctu_uhb.extract_zip(CTU_DIR)
+    try:
+        _fetch(ctu_uhb.ZIP_URL, CTU_DIR / "ctu-uhb.zip", ctu_uhb.ZIP_BYTES)
+        ctu_uhb.extract_zip(CTU_DIR)
+    except (urllib.error.URLError, RuntimeError) as e:
+        print(f"PhysioNet zip failed ({e}); using PhysioNet's public S3 mirror")
+        _ctu_from_s3()
     print(f"CTU-UHB: {ctu_uhb.data_dir()}")
+
+
+def _ctu_from_s3():
+    """Fetch every file named in the mirror's SHA256SUMS.txt and check each one."""
+    import hashlib
+    from concurrent.futures import ThreadPoolExecutor
+    out = CTU_DIR / "ctu-uhb-ctgdb-1.0.0"
+    out.mkdir(parents=True, exist_ok=True)
+    with urllib.request.urlopen(ctu_uhb.S3_URL + "SHA256SUMS.txt", timeout=60) as r:
+        wanted = [line.split(maxsplit=1) for line in r.read().decode().splitlines() if line.strip()]
+
+    def one(item):
+        digest, name = item[0], item[1].strip()
+        dest = out / name
+        if dest.exists() and hashlib.sha256(dest.read_bytes()).hexdigest() == digest:
+            return
+        with urllib.request.urlopen(ctu_uhb.S3_URL + name, timeout=60) as r:
+            data = r.read()
+        if hashlib.sha256(data).hexdigest() != digest:
+            raise RuntimeError(f"{name}: checksum mismatch")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(data)
+
+    with ThreadPoolExecutor(16) as pool:
+        list(pool.map(one, wanted))
+    print(f"  {len(wanted)} files checked")
 
 
 def get_jnu():

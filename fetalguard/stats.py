@@ -72,3 +72,51 @@ def calibration(y, p, n_bins=10):
     ece = sum(c * abs(mp - obs) for mp, obs, c in curve) / len(y)
     return {"brier": float(np.mean((p - y) ** 2)), "ece": float(ece),
             "mean_predicted": float(p.mean()), "observed_rate": float(y.mean()), "curve": curve}
+
+
+def holm(pvalues):
+    """Holm step-down adjusted p-values (family-wise error control), in the input order."""
+    p = np.asarray(pvalues, float)
+    order = np.argsort(p)
+    adj = np.maximum.accumulate((len(p) - np.arange(len(p))) * p[order])
+    out = np.empty(len(p))
+    out[order] = np.minimum(adj, 1.0)
+    return out
+
+
+def wilson(k, n, z=1.959964):
+    """95 % Wilson interval for a proportion k / n."""
+    if n == 0:
+        return float("nan"), float("nan")
+    p, d = k / n, 1 + z * z / n
+    c, h = p + z * z / (2 * n), z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+    return float(max(0.0, (c - h) / d)), float(min(1.0, (c + h) / d))
+
+
+def stratified_auc(y, s, strata):
+    """ROC-AUC counting only positive-negative pairs from the same stratum (confounder-adjusted AUC).
+
+    0.5 means the score cannot rank cases once the stratum is known.
+    """
+    y, s, strata = np.asarray(y), np.asarray(s, float), np.asarray(strata)
+    num = den = 0.0
+    for g in np.unique(strata):
+        a, b = s[(strata == g) & (y == 1)], s[(strata == g) & (y == 0)]
+        if len(a) and len(b):
+            num += (a[:, None] > b).sum() + 0.5 * (a[:, None] == b).sum()
+            den += len(a) * len(b)
+    return float(num / den) if den else float("nan")
+
+
+def bootstrap_ci(fn, y, *arrays, n=1000, seed=0, strata=None):
+    """(point, lo, hi) percentile bootstrap of fn(y, *arrays), resampling cases within y (and strata) cells."""
+    rng = np.random.default_rng(seed)
+    y = np.asarray(y)
+    arrays = [np.asarray(a) for a in arrays]
+    cell = y.astype(str) if strata is None else np.char.add(np.char.add(y.astype(str), "|"), np.asarray(strata).astype(str))
+    members = [np.flatnonzero(cell == c) for c in np.unique(cell)]
+    vals = []
+    for _ in range(n):
+        i = np.concatenate([rng.choice(m, len(m)) for m in members])
+        vals.append(fn(y[i], *[a[i] for a in arrays]))
+    return float(fn(y, *arrays)), float(np.percentile(vals, 2.5)), float(np.percentile(vals, 97.5))

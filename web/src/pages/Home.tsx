@@ -29,7 +29,7 @@ export default function Home() {
       n: '03', tag: 'CTU-UHB (PhysioNet)', q: 'Can the trace in labour warn of low oxygen at birth?',
       size: '552 births, 40 with acidaemia', model: 'Ensemble: self-supervised CNN + Transformer + XGBoost',
       big: ctu ? ctu.pooled_auc[0].toFixed(2) : '…', bigLabel: 'ROC-AUC on real birth outcomes',
-      extra: 'The hardest question. Helpful, but far from perfect.', to: '/delivery', cta: 'Explore births',
+      extra: 'Partly a shortcut: about 0.68 to 0.79 once Caesareans are compared only with Caesareans', to: '/read', cta: 'Read a real trace',
     },
   ]
 
@@ -49,7 +49,7 @@ export default function Home() {
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link to="/try" className="btn btn-primary">Try the model →</Link>
-                <Link to="/results" className="btn btn-ghost">See the results</Link>
+                <Link to="/read" className="btn btn-ghost">Read a real trace</Link>
               </div>
               <p className="mt-6 text-sm text-muted max-w-md">A university research demo. It is not a medical device and must not be used to make decisions about anyone's care.</p>
             </div>
@@ -95,7 +95,7 @@ export default function Home() {
           <div>
             <div className="eyebrow">What's new in v2</div>
             <h2 className="display text-3xl font-semibold mt-2">Bigger data, fairer tests, honest numbers.</h2>
-            <p className="mt-4 text-ink-2">Version 1 scored 96.5% on one small dataset. Version 2 found that some of that score came from pieces of the same recording landing in both training and test data. With that leak fixed, the true score is lower, but it is one you can trust.</p>
+            <p className="mt-4 text-ink-2">Version 1 scored 96.5% on one small dataset. Version 2 found that some of that score came from pieces of the same recording landing in both training and test data. With that leak fixed, the score is lower and fairer. Version 2 then tested its own best result the same way, and found that part of it came from recognising Caesarean births.</p>
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
             {[

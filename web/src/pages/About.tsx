@@ -19,6 +19,7 @@ const DATA = [
 const LIMITS = [
   'The models learned from past, anonymised research data from a few hospitals. They may not work the same elsewhere.',
   'Only 40 babies in CTU-UHB had acidaemia, so the birth-outcome results have wide uncertainty.',
+  'Part of the birth-outcome score comes from recognising recordings that ended in a Caesarean, not from the baby\'s heart rate.',
   'UCI and JNU-CTG labels are expert opinions about the trace, which experts themselves often disagree on.',
   'Nothing here has been tested in a clinical trial or approved by any regulator.',
 ]
@@ -60,7 +61,7 @@ export default function About() {
         </div>
         <div className="card p-7 bg-night text-white border-night">
           <h2 className="display text-2xl font-semibold">About this demo</h2>
-          <p className="mt-3 text-white/80">The "Try the model" page runs the real UCI LightGBM model inside your browser. It gives exactly the same answers as the Python version used in the report. The birth-outcome page shows the saved scores of the final CTU-UHB models. Nothing you type is sent anywhere.</p>
+          <p className="mt-3 text-white/80">The "Try the model" page runs the real UCI LightGBM model inside your browser. It gives exactly the same answers as the Python version used in the report. "Read a trace" runs the whole signal pipeline in the browser too, checked against the Python version on all 552 recordings. The birth-outcome page shows the saved scores of the final CTU-UHB models. Nothing you type is sent anywhere.</p>
           <a href={REPO} target="_blank" rel="noreferrer" className="btn mt-6 bg-white text-ink hover:bg-pen-soft">Code and full report on GitHub →</a>
         </div>
       </div>

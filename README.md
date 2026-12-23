@@ -12,9 +12,19 @@ with SQLite history, and a React dashboard.
 ## v2 web demo
 
 A polished, static research demo of the Phase 2 models lives in [`web/`](web/README.md) and deploys free to GitHub Pages:
-**https://abdu11ah11-code.github.io/FetalGuard-AI-v2/** (try the UCI model in the browser, explore CTU-UHB birth outcomes, compare all models).
+**https://abdu11ah11-code.github.io/FetalGuard-AI-v2/** (try the UCI model in the browser, read a raw CTG recording or your own CSV file, explore CTU-UHB birth
+outcomes, compare all models).
 
-## v2 research pipeline (in progress)
+## Course submission (AI372)
+
+| Item | Where |
+|---|---|
+| Term paper, IEEE format, 8 pages | [`docs/v2/paper/final/`](docs/v2/paper/final/) (Word and PDF; `build_paper.js` rebuilds it) |
+| Slides (6) | [`docs/v2/slides/FetalGuard_viva_slides.pdf`](docs/v2/slides/FetalGuard_viva_slides.pdf) |
+| Viva questions and contribution form | [`docs/v2/viva_notes.md`](docs/v2/viva_notes.md) |
+| Results tables | [`reports/v2/phase2/final_results.md`](reports/v2/phase2/final_results.md), [`reports/v2/phase3/`](reports/v2/phase3/) |
+
+## v2 research pipeline
 
 The v1 dashboard below is a single-dataset demo. The v2 rebuild (`fetalguard/`, `scripts/v2/`,
 plan in [`docs/v2/PLAN.md`](docs/v2/PLAN.md)) works on raw CTG signals from three datasets: UCI
@@ -30,10 +40,17 @@ Headline numbers, stated with their weaknesses:
   signal-quality columns already reaches 0.63. Most differences between models are not
   statistically significant (DeLong). See
   [`reports/v2/phase2/ctu_robustness_table.md`](reports/v2/phase2/ctu_robustness_table.md).
-- **Step 6 ensemble (CTU-UHB):** averaging the SimCLR probe, the Transformer and XGBoost gives pooled
-  AUC 0.829 (0.76-0.90), the only model significantly better than XGBoost on features (DeLong
-  p = 0.01). Its members were chosen on development data, which is part of the pooled set, so treat
-  it as slightly optimistic. See [`reports/v2/phase2/final_results.md`](reports/v2/phase2/final_results.md).
+- **The CTU-UHB ensemble** (SimCLR probe, Transformer and XGBoost averaged) gave pooled AUC 0.829
+  (0.76-0.90) in Phase 2. Phase 3 corrects the claim that it clearly beats XGBoost: with members chosen
+  without the scored births it reaches 0.799 (0.72-0.88), +0.047 over XGBoost, p = 0.18.
+- **Shortcut in CTU-UHB:** monitoring stops a median of 17.9 min before the end of Caesarean files (19 s
+  for vaginal births), and Caesareans hold 15 of the 40 acidaemic babies. Every Phase 2 model partly
+  recognises them. Within the same route of delivery the ensemble scores 0.755. Models retrained on
+  the 30 min before monitoring stopped can no longer tell Caesareans apart and score 0.68-0.73. See
+  [`reports/v2/phase3/shortcut.md`](reports/v2/phase3/shortcut.md).
+- **Confidence:** with class-conditional conformal prediction at 90 % coverage, 96 % of UCI segments but only
+  52 % of CTU-UHB births get a single answer. FIGO rules, FIGO alarms, subgroups and other outcomes are in
+  [`reports/v2/phase3/evaluation.md`](reports/v2/phase3/evaluation.md).
 - **UCI** 3-class with exam-grouped splits: LightGBM balanced accuracy 0.939, accuracy 0.939,
   Pathological recall 0.914 (32 of 35). v1's 96.5 % used row-level splits that leaked segments of the
   same exam.
@@ -45,7 +62,8 @@ Headline numbers, stated with their weaknesses:
 - Raw deep-model probabilities overstate risk (ECE 0.30-0.39 on CTU-UHB). Platt scaling fitted on
   development folds brings this to 0.01-0.04; use the recalibrated scores for any alarm threshold.
 
-Tests run on every push (GitHub Actions: `pytest`, error lint, frontend build).
+Tests run on every push (GitHub Actions: `pytest`, error lint, both web builds, and a check that the browser
+signal code gives the same feature values as Python).
 
 
 ### Running Phase 2 (models)
@@ -64,7 +82,18 @@ python scripts/v2/phase2_step6_ensemble.py                      # ensembles + fi
 ```
 Final Phase 2 table: [`reports/v2/phase2/final_results.md`](reports/v2/phase2/final_results.md).
 
-## Results (held-out test set, 423 records never used for training or tuning)
+### Running Phase 3 (evaluation)
+
+```
+python scripts/v2/phase3_evaluation.py       # honest selection, FIGO rules, conformal sets, subgroups (~10 s, saved predictions)
+python scripts/v2/download_data.py ctu       # needed by the next three
+python scripts/v2/phase3_shortcut.py         # route-of-delivery shortcut and retraining (~11 min on 4 CPU cores)
+python scripts/v2/export_trace_demo.py       # model and example recordings for the "Read a trace" page
+python scripts/v2/phase3_paper_figures.py    # figures of the paper
+cd web && npm ci && npm run build && node tests/parity.mjs
+```
+
+## v1 results (row-level split, held-out test set, 423 records never used for training or tuning)
 
 | Model | Balancing (chosen by CV) | Accuracy | Macro-F1 | Pathological recall | Pathological precision | ROC-AUC |
 |---|---|---|---|---|---|---|
